@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Dashboard Monitoring OPEX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f5;--card:#ffffff;--ink:#16233c;--muted:#5b6b82;--line:#dbe2ec;
+  --navy:#12264a;--navy2:#1b3a6b;--red:#d9232e;--teal:#0e7c7b;--amber:#b7791f;--violet:#6c4ab6;
+  --good:#137547;--bad:#c81e2b;--warn-bg:#fff4e0;--warn-ink:#7a5200;--chip:#e8edf5;
+  --septiani:#d9232e;--oki:#0e7c7b;--roga:#b7791f;--area:#12264a;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1420;--card:#162033;--ink:#e8eef7;--muted:#9fb0c6;--line:#2a3a54;--navy:#0a1830;--navy2:#12264a;
+  --chip:#1e2c45;--warn-bg:#3a2d10;--warn-ink:#ffd88a;--good:#4cc38a;--bad:#ff7a85;--area:#e8eef7;--amber:#e0a83e;--roga:#e0a83e}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 48px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;margin:0 -14px;padding:22px 18px 18px;border-bottom:4px solid var(--red)}
+.hero h1{margin:0;font-size:clamp(22px,4.5vw,34px);line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:8px 0 0;color:#c9d6ec;font-size:14px;line-height:1.55;max-width:820px}
+.hero .scope{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero .scope span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:820px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi small{display:block;color:var(--muted);font-weight:700;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+.kpi b{display:block;font-size:clamp(17px,3.4vw,23px);margin:5px 0 3px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi>span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+.up{color:var(--bad);font-weight:700}.down{color:var(--good);font-weight:700}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:12px 0;background:var(--bg)}
+.tabs button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;padding:8px 6px}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs button small{display:block;font-weight:600;font-size:11px;opacity:.75;margin-top:2px}
+section.room{display:none}
+section.room.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.card h3{margin:0 0 10px;font-size:16px}
+.sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0}
+.insight{display:grid;gap:10px;margin-top:12px}
+@media(min-width:820px){.insight{grid-template-columns:repeat(3,1fr)}}
+.insight div{background:var(--chip);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.55}
+.insight b{display:block;margin-bottom:3px}
+.metric{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.metric button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:700;cursor:pointer;font-size:13.5px}
+.metric button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;margin:10px 0 2px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:inherit}
+.readout{font-size:13px;color:var(--muted);min-height:20px;margin-top:4px}
+.readout b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+tr.hl td{background:var(--chip);font-weight:800}
+.scroll-note{font-size:12px;color:var(--muted);margin-top:8px}
+.ac-grid{display:grid;gap:10px}
+@media(min-width:820px){.ac-grid{grid-template-columns:repeat(3,1fr)}}
+.ac{border:1px solid var(--line);border-radius:14px;padding:14px}
+.ac h4{margin:0 0 10px;font-size:15px}
+.ac h4 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+.ac dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-size:13.5px}
+.ac dt{color:var(--muted)}.ac dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filters button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:700;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.filters input{flex:1 1 180px;min-height:40px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink)}
+.store{border-bottom:1px solid var(--line);padding:12px 2px}
+.store:last-child{border-bottom:0}
+.store-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.store-top b{font-size:14.5px}
+.store-top .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.store small{color:var(--muted);display:block;margin-top:2px;font-size:12.5px}
+.store .nums{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.store .nums b{color:var(--ink)}
+.bar{height:7px;background:var(--chip);border-radius:99px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--red)}
+.bar.teal i{background:var(--teal)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;background:var(--chip)}
+.pill.bad{background:#fde3e5;color:#a1121c}
+.pill.good{background:#dcf2e5;color:#0d5c36}
+@media(prefers-color-scheme:dark){.pill.bad{background:#4a1a20;color:#ffb3ba}.pill.good{background:#123c28;color:#8fe3b6}}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-top:12px}
+.notes{font-size:13px;color:var(--muted);line-height:1.65}
+.notes li{margin-bottom:7px}
+.kopi-grid{display:grid;gap:10px}
+@media(min-width:820px){.kopi-grid{grid-template-columns:repeat(2,1fr)}}
+.hero .scope i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.phase-legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;font-weight:700;margin:12px 0 2px}
+.swatch-zone{display:inline-block;width:20px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:7px;border:1px solid var(--line)}
+.zone-hist{background:rgba(138,129,117,.35)}
+.zone-proj{background:rgba(255,199,44,.55)}
+.legend .zone i{width:20px;height:13px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px}
+.ba-grid{display:grid;gap:10px;margin-top:12px}
+@media(min-width:820px){.ba-grid{grid-template-columns:repeat(2,1fr)}}
+.ac.area-card{border:2px solid var(--navy2)}
+tr.phase-row td{background:var(--chip);font-weight:800;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+tr.phase-row.proj td{background:rgba(255,199,44,.28);color:var(--ink)}
+tr.proj-row td{background:rgba(255,199,44,.13)}
+tr.hl.proj-row td{background:rgba(255,199,44,.30)}
+@media(max-width:560px){
+  th,td{padding:8px 5px;font-size:12px}
+  .card{padding:14px}
+  .tabs button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Monitoring OPEX — Project MDP</h1>
+    <p>Tiga ruang project dalam satu dashboard: pergeseran rasio gaji, biaya listrik, dan biaya perbaikan mesin kopi. Dibaca sama seperti dashboard SAPA — Januari–September 2026 adalah <b>History (before project)</b>, Oktober–November 2026 adalah <b>masa project (after)</b> — dibandingkan bulan ke bulan dan per AC.</p>
+    <div class="scope">
+      <span><i style="background:#b8b0a2"></i>Jan–Sep 2026 · History (before project)</span><span><i style="background:#ffc72c"></i>Okt–Nov 2026 · Project (after)</span><span>45 toko project</span><span>Septiani 15 toko</span><span>Oki 16 toko</span><span>Roga 14 toko</span><span>Data terakhir: November 2026</span>
+    </div>
+  </header>
+
+  <div class="kpis" aria-label="Ringkasan November 2026">
+    <div class="kpi"><small>Rasio gaji Nov</small><b>8,56%</b><span>Okt 8,04% — <span class="up">naik 0,52 poin</span> karena SPD turun lebih cepat daripada beban gaji.</span></div>
+    <div class="kpi"><small>Actual vs MPP</small><b>289 vs 280</b><span><span class="up">+9 orang</span> di atas MPP: Roga +6, Oki +3, Septiani sesuai.</span></div>
+    <div class="kpi"><small>Listrik Nov</small><b>141,79 kWh</b><span>per toko per hari. Okt 140,12 — <span class="up">naik 1,19%</span>, walau total biaya turun.</span></div>
+    <div class="kpi"><small>Mesin kopi Jan–Nov</small><b>Rp15.464.130</b><span>4 toko klaim. Sep–Nov <span class="down">tidak ada biaya tercatat</span>.</span></div>
+  </div>
+
+  <div class="card" aria-label="Perbandingan before dan after project">
+    <h2>Before vs After Project</h2>
+    <p class="sub">Sama seperti dashboard SAPA: <b>Jan–Sep 2026 = History (before project)</b> dibandingkan <b>Okt–Nov 2026 = masa project (after)</b>. Rasio gaji periode = total pembebanan gaji ÷ total Net Sales; kWh/toko/hari = total biaya listrik ÷ tarif Rp1.699 ÷ total toko-hari; beban ditampilkan rata-rata per bulan. Rincian per AC ada di tiap ruang project di bawah.</p>
+    <div class="phase-legend">
+      <span><span class="swatch-zone zone-hist"></span>Before — History (Jan–Sep)</span>
+      <span><span class="swatch-zone zone-proj"></span>After — Project (Okt–Nov)</span>
+    </div>
+    <div class="insight">
+      <div><b>Rasio gaji Area: 8,33% → 8,29%</b>Turun 0,04 poin. SPD hampir tetap (Rp10.927.348 → Rp10.895.781/hari, −0,29%) dan beban gaji rata-rata naik tipis (Rp1.230.605.041 → Rp1.239.513.080/bulan, +0,72%). Per AC: Roga membaik 9,71% → 9,17%, tetapi Septiani naik 7,10% → 7,28% dan Oki naik 8,45% → 8,50%.</div>
+      <div><b>Listrik Area: 146,91 → 140,94 kWh/toko/hari</b>Turun 5,96 kWh (−4,06%); beban listrik rata-rata Rp337.365.498 → Rp328.655.839/bulan (−2,58%). Ketiga AC turun: Septiani −6,73%, Roga −4,23%, Oki −1,23%.</div>
+      <div><b>Mesin kopi: Rp1.718.237/bulan → tidak ada klaim</b>History Jan–Sep total klaim Rp15.464.130 (rata-rata Rp1.718.237/bulan); Okt–Nov tidak ada biaya tercatat (-). Catatan: September 2026 (history) juga sudah tidak ada klaim — klaim terakhir Agustus 2026.</div>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Ruang project OPEX">
+    <button role="tab" aria-selected="true" data-room="gaji">1 · Rasio Gaji<small>SPD · beban · MPP · actual</small></button>
+    <button role="tab" aria-selected="false" data-room="listrik">2 · Listrik<small>SPD · beban · kWh/hari</small></button>
+    <button role="tab" aria-selected="false" data-room="kopi">3 · Mesin Kopi<small>biaya perbaikan</small></button>
+  </nav>
+
+  <!-- ============ GAJI ============ -->
+  <section class="room active" id="room-gaji">
+    <div class="card">
+      <h2>Pergeseran Rasio Gaji</h2>
+      <p class="sub">Rasio gaji = pembebanan gaji (By. Gaji Laba Rugi) ÷ Net Sales. SPD adalah rata-rata penjualan per toko per hari. November: SPD area Rp10.660.592/hari, pembebanan gaji Rp1.231.492.813, Net Sales Rp14.391.799.460. Pada grafik dan tabel, zona abu = History Jan–Sep (before), zona kuning = Project Okt–Nov (after).</p>
+      <div class="insight">
+        <div><b>Kenapa rasio naik di November?</b>SPD turun 4,16% dari Oktober (Rp11.123.382 → Rp10.660.592), sedangkan beban gaji hanya turun 1,29% (Rp1.247.533.347 → Rp1.231.492.813). Penjualan turun lebih cepat daripada biaya.</div>
+        <div><b>Per AC November</b>Roga tertinggi 9,37%, lalu Oki 8,86%, Septiani terendah 7,53%. Urutan ini konsisten hampir sepanjang tahun.</div>
+        <div><b>MPP vs actual</b>Actual 289 orang vs MPP 280 (+9). Kelebihan terbesar di Roga (+6) dan Oki (+3); Septiani tepat 92 dari 92.</div>
+      </div>
+      <div class="metric" data-chart="gaji">
+        <button aria-pressed="true" data-m="rasio">Rasio gaji %</button>
+        <button aria-pressed="false" data-m="spd">SPD Rp/hari</button>
+        <button aria-pressed="false" data-m="beban">Pembebanan gaji Rp</button>
+        <button aria-pressed="false" data-m="actual">Actual headcount</button>
+      </div>
+      <div class="legend" id="legend-gaji"></div>
+      <div id="chart-gaji"></div>
+      <p class="readout" id="read-gaji">Ketuk titik pada grafik untuk membaca nilai bulan tersebut.</p>
+    </div>
+
+    <div class="card">
+      <h3>Pergerakan Area Project per Bulan — History vs After</h3>
+      <table id="tbl-gaji-bulan"><thead><tr><th>Bulan</th><th>SPD Rp/hari</th><th>Pembebanan gaji</th><th>Rasio</th><th>Actual</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card">
+      <h3>Before vs After Project — Rasio Gaji per AC</h3>
+      <p class="sub">History Jan–Sep 2026 dibandingkan masa project Okt–Nov 2026. Rasio = total pembebanan gaji ÷ total Net Sales periode; beban = rata-rata per bulan; actual = rata-rata headcount bulanan.</p>
+      <div class="phase-legend"><span><span class="swatch-zone zone-hist"></span>Before — History</span><span><span class="swatch-zone zone-proj"></span>After — Project</span></div>
+      <div class="ba-grid" id="ba-gaji"></div>
+    </div>
+
+    <div class="card">
+      <h3>November 2026 per AC — SPD, Beban, MPP &amp; Actual</h3>
+      <div class="ac-grid" id="ac-gaji"></div>
+      <p class="scroll-note">MPP adalah snapshot 15 Oktober 2026; actual adalah headcount November (Karyawan Tetap + Kontrak) dari Laba Rugi.</p>
+    </div>
+
+    <div class="card">
+      <h3>Per Toko November — Urut Rasio Gaji Terbesar</h3>
+      <p class="sub">45 toko project. Toko di urutan atas adalah yang paling perlu dilihat: rasio tinggi biasanya karena SPD rendah, actual di atas MPP, atau keduanya.</p>
+      <div class="filters" data-filter="gajiToko">
+        <button aria-pressed="true" data-ac="SEMUA">Semua AC</button>
+        <button aria-pressed="false" data-ac="SEPTIANI">Septiani</button>
+        <button aria-pressed="false" data-ac="OKI">Oki</button>
+        <button aria-pressed="false" data-ac="ROGA">Roga</button>
+        <input type="search" placeholder="Cari kode / nama toko…" aria-label="Cari toko gaji">
+      </div>
+      <div id="list-gajiToko"></div>
+    </div>
+  </section>
+
+  <!-- ============ LISTRIK ============ -->
+  <section class="room" id="room-listrik">
+    <div class="card">
+      <h2>Biaya Listrik &amp; Penggunaan kWh per Hari</h2>
+      <p class="sub">Pembebanan listrik November Rp325.214.744, turun Rp6.882.189 (−2,07%) dari Oktober Rp332.096.933. Tetapi kWh per toko per hari naik dari 140,12 menjadi 141,79 karena November 30 hari sedangkan Oktober 31 hari — jadi yang dibandingkan adalah pemakaian hariannya. Pada grafik dan tabel, zona abu = History Jan–Sep (before), zona kuning = Project Okt–Nov (after).</p>
+      <div class="insight">
+        <div><b>Per AC November</b>Oki 144,81 kWh/toko/hari, Septiani 144,45, Roga 135,49. Roga paling hemat per hari walau SPD-nya tertinggi.</div>
+        <div><b>SPD vs listrik</b>SPD area turun ke Rp10.660.592/hari di November, tetapi pemakaian listrik harian justru naik. Beban listrik tidak mengikuti turunnya penjualan.</div>
+        <div><b>Perlu dicek: W023 Garuda Raya</b>300,77 kWh/toko/hari — jauh di atas toko lain. Tagihan naik 131,43% dari Oktober (Rp6.624.000 → Rp15.330.000). Cek tagihan dobel, tunggakan, atau token.</div>
+      </div>
+      <div class="metric" data-chart="listrik">
+        <button aria-pressed="true" data-m="kwh">kWh/toko/hari</button>
+        <button aria-pressed="false" data-m="beban">Pembebanan listrik Rp</button>
+        <button aria-pressed="false" data-m="spd">SPD Rp/hari</button>
+      </div>
+      <div class="legend" id="legend-listrik"></div>
+      <div id="chart-listrik"></div>
+      <p class="readout" id="read-listrik">Ketuk titik pada grafik untuk membaca nilai bulan tersebut.</p>
+      <div class="warn"><b>Catatan basis:</b> kWh adalah estimasi dari biaya ÷ tarif Rp1.699/kWh, bukan stand meter. Angka listrik basis Laba Rugi; IKT November final belum terbit.</div>
+    </div>
+
+    <div class="card">
+      <h3>Pergerakan Area Project per Bulan — History vs After</h3>
+      <table id="tbl-listrik-bulan"><thead><tr><th>Bulan</th><th>SPD Rp/hari</th><th>Pembebanan listrik</th><th>kWh/toko/hari</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card">
+      <h3>Before vs After Project — Listrik per AC</h3>
+      <p class="sub">History Jan–Sep 2026 dibandingkan masa project Okt–Nov 2026. kWh/toko/hari = total biaya ÷ Rp1.699 ÷ total toko-hari; beban = rata-rata per bulan.</p>
+      <div class="phase-legend"><span><span class="swatch-zone zone-hist"></span>Before — History</span><span><span class="swatch-zone zone-proj"></span>After — Project</span></div>
+      <div class="ba-grid" id="ba-listrik"></div>
+    </div>
+
+    <div class="card">
+      <h3>November 2026 per AC</h3>
+      <div class="ac-grid" id="ac-listrik"></div>
+    </div>
+
+    <div class="card">
+      <h3>Per Toko November — Urut kWh per Hari Terbesar</h3>
+      <p class="sub">45 toko project, lengkap dengan perubahan tagihan terhadap Oktober.</p>
+      <div class="filters" data-filter="listrikToko">
+        <button aria-pressed="true" data-ac="SEMUA">Semua AC</button>
+        <button aria-pressed="false" data-ac="SEPTIANI">Septiani</button>
+        <button aria-pressed="false" data-ac="OKI">Oki</button>
+        <button aria-pressed="false" data-ac="ROGA">Roga</button>
+        <input type="search" placeholder="Cari kode / nama toko…" aria-label="Cari toko listrik">
+      </div>
+      <div id="list-listrikToko"></div>
+    </div>
+  </section>
+
+  <!-- ============ MESIN KOPI ============ -->
+  <section class="room" id="room-kopi">
+    <div class="card">
+      <h2>Biaya Perbaikan Mesin Kopi</h2>
+      <p class="sub">Total klaim perbaikan Januari–November 2026 sebesar <b>Rp15.464.130</b> dari 4 toko. Klaim terakhir tercatat Agustus 2026; September–November tidak ada biaya tercatat.</p>
+      <div class="insight">
+        <div><b>Bulan terbesar</b>Februari Rp5.658.780 (W882 Gama City Rp4.528.800 + W261 Cemara Hijau Rp1.129.980).</div>
+        <div><b>Toko klaim terbesar</b>W261 Cemara Hijau Rp4.554.330, disusul W882 Gama City Rp4.528.800 dan W925 Tangguk Bongkar Rp4.000.000.</div>
+        <div><b>Status mesin 24 Nov</b>W261 dan W925 rusak — unit lagi service; W713 Simpang Jermal rusak. Penjualan November W713 dan W925 tetap jalan, jadi statusnya perlu konfirmasi ulang.</div>
+      </div>
+      <div id="chart-kopi" style="margin-top:14px"></div>
+      <p class="readout" id="read-kopi">Ketuk batang untuk membaca biaya bulan tersebut. Tanda “-” berarti tidak ada biaya tercatat.</p>
+    </div>
+    <div class="card">
+      <h3>Before vs After Project — Mesin Kopi</h3>
+      <p class="sub">History Jan–Sep 2026 dibandingkan masa project Okt–Nov 2026. “-” = tidak ada biaya tercatat.</p>
+      <div class="phase-legend"><span><span class="swatch-zone zone-hist"></span>Before — History</span><span><span class="swatch-zone zone-proj"></span>After — Project</span></div>
+      <div class="ba-grid">
+        <div class="ac"><h4>Before — History Jan–Sep 2026</h4><dl>
+          <dt>Total klaim</dt><dd>Rp15.464.130</dd>
+          <dt>Rata-rata per bulan</dt><dd>Rp1.718.237</dd>
+          <dt>Bulan ada klaim</dt><dd>Jan, Feb, Apr, Jul, Agu</dd>
+          <dt>Klaim terakhir</dt><dd>Agu 2026 · Rp2.100.000</dd>
+        </dl></div>
+        <div class="ac"><h4>After — Project Okt–Nov 2026</h4><dl>
+          <dt>Total klaim</dt><dd>-</dd>
+          <dt>Rata-rata per bulan</dt><dd>-</dd>
+          <dt>Biaya tercatat</dt><dd>Tidak ada</dd>
+          <dt>Catatan</dt><dd>Sep 2026 (history) juga sudah tidak ada klaim</dd>
+        </dl></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Rincian per Toko</h3>
+      <div class="kopi-grid" id="list-kopi"></div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h3>Sumber &amp; Catatan Basis</h3>
+    <ul class="notes">
+      <li><b>Fase:</b> Jan–Sep 2026 = History (before project); Okt–Nov 2026 = masa project/monitoring (after), sama seperti dashboard SAPA. Before vs After membandingkan kedua periode itu (rasio &amp; kWh dihitung dari total periode, beban rata-rata per bulan) — bukan hanya September vs Oktober.</li>
+      <li><b>Scope:</b> project MDP 45 toko — Septiani 15, Oki 16, Roga 14. W925 mulai aktif Mei 2026, sehingga Januari–April toko aktif 44.</li>
+      <li><b>Gaji &amp; listrik:</b> REPORT LABA RUGI ALL STORE WZ01 2026_11 dari Santoso, sheet REG STORE. Pembebanan gaji = By. Gaji, bukan Labour IKT yang komponennya lebih luas — rasio di dashboard ini jangan dicampur dengan rasio Labour IKT.</li>
+      <li><b>SPD:</b> rata-rata tertimbang per toko-hari dari kolom SPD Laba Rugi.</li>
+      <li><b>MPP &amp; actual:</b> MPP snapshot 15 Oktober 2026 (project 280); actual November 289 dari Karyawan Tetap + Kontrak Laba Rugi.</li>
+      <li><b>Listrik:</b> kWh estimasi biaya ÷ Rp1.699/kWh, bukan stand meter. IKT November final belum terbit; angka Laba Rugi dapat berbeda dari IKT (mis. Oktober project Rp332.096.933 vs IKT Rp328.631.818).</li>
+      <li><b>Mesin kopi:</b> lampiran email Arif Rahman 24 November 2026. “-” = tidak ada biaya tercatat.</li>
+      <li>Data pendukung: <b>Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx</b> (sheet OPEX_Gaji_Bulanan, OPEX_Listrik_Bulanan, OPEX_Mesin_Kopi, dan rincian per toko November).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const DATA={"months":["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov"],"gaji":{"SEPTIANI":{"spd":[11770922.63871,12666703.561905,14753565.268817,12078771.753333,12761854.15914,11870230.833333,11590890.03871,11608156.896774,11504100.537778,11861852.290323,11431531.688889],"sales":[5473479027,5320015496,6860407850,5435447289,5934262184,5341603875,5389763868,5397792957,5176845242,5515761315,5144189260],"beban":[366277716,421260821,399536387,402396360,400366213,401195618,401615593,401990252,378093547,388337614,387339965],"rasio":[0.066919,0.079184,0.058238,0.074032,0.067467,0.075108,0.074515,0.074473,0.073036,0.070405,0.075297],"actual":[94,96,97,98,96,97,99,98,91,94,92],"toko":[15,15,15,15,15,15,15,15,15,15,15]},"OKI":{"spd":[9593411.823656,10397967.214286,11386480.782796,9705163.471111,10114769.55579,9401900.85625,9068931.91129,9205564.705645,9269654.2875,9650120.135081,9156132.36875],"sales":[4460936498,4367146230,5294713564,4367323562,4804515539,4512912411,4498190228,4565960094,4449434058,4786459587,4394943537],"beban":[351244775,402220385,380183176,384443329,379751336,391843994,398308137,404138324,400562808,391072130,389232723],"rasio":[0.078738,0.092101,0.071804,0.088027,0.079041,0.086827,0.088549,0.088511,0.090026,0.081704,0.088564],"actual":[90,89,92,92,90,93,94,95,94,90,93],"toko":[15,15,15,15,16,16,16,16,16,16,16]},"ROGA":{"spd":[9766271.413551,10801080.987245,11779740.516129,10842992.035714,11025026.502304,10410052.411905,10278774.140553,11141653.834101,11301046.366667,12015892.548387,11553968.245238],"sales":[4179964165,4234023747,5112407384,4554056655,4784861502,4372222013,4460987977,4835477764,4746439474,5214897366,4852666663],"beban":[390868044,486146823,436963293,430319639,442231047,457800959,450833002,455958799,458894996,468123603,454920125],"rasio":[0.09351,0.114819,0.085471,0.094491,0.092423,0.104707,0.101061,0.094294,0.096682,0.089767,0.093746],"actual":[104,100,99,98,101,103,105,103,104,108,104],"toko":[14,14,14,14,14,14,14,14,14,14,14]},"AREA PROJECT":{"spd":[10393504.926362,11299663.533279,12659478.590909,10876384.474242,11298136.262736,10538324.665926,10285979.980645,10608767.609319,10646458.351111,11123382.270968,10660592.192593],"sales":[14114379690,13921185473,17267528798,14356827506,15523639225,14226738299,14348942073,14799230815,14372718774,15517118268,14391799460],"beban":[1108390535,1309628029,1216682856,1217159328,1222348596,1250840571,1250756732,1262087375,1237551351,1247533347,1231492813],"rasio":[0.078529,0.094074,0.070461,0.084779,0.078741,0.087922,0.087167,0.085281,0.086104,0.080397,0.085569],"actual":[288,285,288,288,287,293,298,296,289,292,289],"toko":[44,44,44,44,45,45,45,45,45,45,45]}},"listrik":{"SEPTIANI":{"spd":[11770922.63871,12666703.561905,14753565.268817,12078771.753333,12761854.15914,11870230.833333,11590890.03871,11608156.896774,11504100.537778,11861852.290323,11431531.688889],"sales":[5473479027,5320015496,6860407850,5435447289,5934262184,5341603875,5389763868,5397792957,5176845242,5515761315,5144189260],"beban":[115752744,112068804,110754638,125146979,124898152,132440446,117195406,116061804,118744676,113197121,110438614],"kwh":[146.51597,157.051492,140.189533,163.687109,158.091923,173.226664,148.342043,146.907167,155.313159,143.281147,144.449171]},"OKI":{"spd":[9593411.823656,10397967.214286,11386480.782796,9705163.471111,10114769.55579,9401900.85625,9068931.91129,9205564.705645,9269654.2875,9650120.135081,9156132.36875],"sales":[4460936498,4367146230,5294713564,4367323562,4804515539,4512912411,4498190228,4565960094,4449434058,4786459587,4394943537],"beban":[111642740,102614048,109830180,117470311,127042820,125693252,108478433,113328535,132247889,119800728,118092616],"kwh":[141.313663,143.801743,139.019385,153.646342,150.756161,154.126511,128.726615,134.482019,162.163882,142.162287,144.806523]},"ROGA":{"spd":[9766271.413551,10801080.987245,11779740.516129,10842992.035714,11025026.502304,10410052.411905,10278774.140553,11141653.834101,11301046.366667,12015892.548387,11553968.245238],"sales":[4179964165,4234023747,5112407384,4554056655,4784861502,4372222013,4460987977,4835477764,4746439474,5214897366,4852666663],"beban":[99480736,97239881,97227720,105757179,107166565,109162416,109694539,92291597,96856988,99099084,96683514],"kwh":[134.913647,146.004074,131.858155,148.206479,145.337004,152.978525,148.765388,125.16389,135.733888,134.396058,135.490784]},"AREA PROJECT":{"spd":[10393504.926362,11299663.533279,12659478.590909,10876384.474242,11298136.262736,10538324.665926,10285979.980645,10608767.609319,10646458.351111,11123382.270968,10660592.192593],"sales":[14114379690,13921185473,17267528798,14356827506,15523639225,14226738299,14348942073,14799230815,14372718774,15517118268,14391799460],"beban":[326876220,311922733,317812538,348374469,359107537,367296114,335368378,321681936,347849553,332096933,325214744],"kwh":[141.050808,149.019445,137.139726,155.338465,151.515455,160.136077,141.499376,135.724762,151.657643,140.11908,141.789176]}},"gajiToko":[{"kode":"W343","nama":"HM JONI RAYA","ac":"ROGA","spd":7013910,"sales":210417301,"beban":33490259,"rasio":0.159161,"mpp":6,"actual":9,"selisih":3},{"kode":"W818","nama":"AKSARA PANCING","ac":"ROGA","spd":7044054,"sales":211321620,"beban":25763194,"rasio":0.121915,"mpp":6,"actual":6,"selisih":0},{"kode":"W046","nama":"SUTRISNO","ac":"ROGA","spd":7262685,"sales":217880547,"beban":25670484,"rasio":0.117819,"mpp":5,"actual":6,"selisih":1},{"kode":"W559","nama":"H.M YAMIN MEDAN","ac":"ROGA","spd":6656592,"sales":199697773,"beban":23417000,"rasio":0.117262,"mpp":5,"actual":5,"selisih":0},{"kode":"W804","nama":"MEDAN TEMBUNG","ac":"OKI","spd":7863706,"sales":235911181,"beban":27261000,"rasio":0.115556,"mpp":6,"actual":6,"selisih":0},{"kode":"W028","nama":"IBRAHIM UMAR","ac":"ROGA","spd":6965323,"sales":208959700,"beban":23377000,"rasio":0.111873,"mpp":5,"actual":5,"selisih":0},{"kode":"W051","nama":"M. YAKUB LUBIS","ac":"SEPTIANI","spd":6695517,"sales":200865508,"beban":21548562,"rasio":0.107279,"mpp":5,"actual":5,"selisih":0},{"kode":"W925","nama":"TANGGUK BONGKAR","ac":"OKI","spd":8589636,"sales":257689076,"beban":27518903,"rasio":0.106791,"mpp":6,"actual":6,"selisih":0},{"kode":"W200","nama":"METEOROLOGI","ac":"OKI","spd":7352014,"sales":220560427,"beban":23387000,"rasio":0.106034,"mpp":5,"actual":5,"selisih":0},{"kode":"W202","nama":"DENAI","ac":"ROGA","spd":7438448,"sales":223153447,"beban":23647000,"rasio":0.105967,"mpp":5,"actual":5,"selisih":0},{"kode":"W503","nama":"PERHUBUNGAN RAYA","ac":"OKI","spd":6913525,"sales":207405746,"beban":21196580,"rasio":0.102199,"mpp":5,"actual":6,"selisih":1},{"kode":"W181","nama":"MANDALA BY PASS","ac":"ROGA","spd":7879737,"sales":236392099,"beban":23667000,"rasio":0.100118,"mpp":5,"actual":5,"selisih":0},{"kode":"W313","nama":"GARUDA RAYA 2","ac":"OKI","spd":7550601,"sales":226518022,"beban":21957595,"rasio":0.096935,"mpp":5,"actual":5,"selisih":0},{"kode":"W470","nama":"GARUDA MANDALA","ac":"OKI","spd":7526962,"sales":225808857,"beban":21825545,"rasio":0.096655,"mpp":5,"actual":5,"selisih":0},{"kode":"W383","nama":"SIMPANG SOSRO","ac":"OKI","spd":8068897,"sales":242066911,"beban":23120000,"rasio":0.095511,"mpp":5,"actual":5,"selisih":0},{"kode":"W078","nama":"HM YAMIN","ac":"ROGA","spd":10336505,"sales":310095142,"beban":29581129,"rasio":0.095394,"mpp":6,"actual":7,"selisih":1},{"kode":"W667","nama":"JL RELA","ac":"ROGA","spd":9773904,"sales":293217119,"beban":27934000,"rasio":0.095267,"mpp":5,"actual":6,"selisih":1},{"kode":"W134","nama":"WAHIDIN","ac":"ROGA","spd":11217082,"sales":336512475,"beban":31811000,"rasio":0.094531,"mpp":6,"actual":7,"selisih":1},{"kode":"W023","nama":"GARUDA RAYA","ac":"OKI","spd":7410870,"sales":222326093,"beban":20791000,"rasio":0.093516,"mpp":5,"actual":5,"selisih":0},{"kode":"W185","nama":"AR HAKIM 2","ac":"ROGA","spd":8478363,"sales":254350885,"beban":23397000,"rasio":0.091987,"mpp":5,"actual":5,"selisih":0},{"kode":"W087","nama":"PELAJAR","ac":"ROGA","spd":11687478,"sales":350624353,"beban":31718000,"rasio":0.090461,"mpp":8,"actual":7,"selisih":-1},{"kode":"W842","nama":"SAMPALI","ac":"OKI","spd":7755893,"sales":232676794,"beban":20948695,"rasio":0.090033,"mpp":5,"actual":6,"selisih":1},{"kode":"W802","nama":"TEMBUNG PASAR IX","ac":"SEPTIANI","spd":7839945,"sales":235198349,"beban":20801000,"rasio":0.08844,"mpp":5,"actual":5,"selisih":0},{"kode":"W247","nama":"LAU DENDANG","ac":"OKI","spd":8050456,"sales":241513692,"beban":21177262,"rasio":0.087686,"mpp":5,"actual":6,"selisih":1},{"kode":"W597","nama":"PUSAKA PSR XI","ac":"SEPTIANI","spd":9740389,"sales":292211659,"beban":24830934,"rasio":0.084976,"mpp":6,"actual":6,"selisih":0},{"kode":"W882","nama":"GAMA CITY","ac":"OKI","spd":11591092,"sales":347732750,"beban":29020004,"rasio":0.083455,"mpp":7,"actual":7,"selisih":0},{"kode":"W472","nama":"KAPTEN SIHOMBING","ac":"OKI","spd":12346557,"sales":370396720,"beban":29779713,"rasio":0.0804,"mpp":7,"actual":7,"selisih":0},{"kode":"W418","nama":"PENDIDIKAN","ac":"OKI","spd":10503246,"sales":315097383,"beban":25125949,"rasio":0.07974,"mpp":6,"actual":6,"selisih":0},{"kode":"W049","nama":"BERINGIN PASAR VII","ac":"SEPTIANI","spd":8801245,"sales":264037350,"beban":21011277,"rasio":0.079577,"mpp":5,"actual":5,"selisih":0},{"kode":"W432","nama":"SIDOMULYO","ac":"SEPTIANI","spd":8828077,"sales":264842306,"beban":21036000,"rasio":0.079428,"mpp":5,"actual":5,"selisih":0},{"kode":"W261","nama":"CEMARA HIJAU","ac":"ROGA","spd":13737302,"sales":412119075,"beban":32597736,"rasio":0.079098,"mpp":8,"actual":8,"selisih":0},{"kode":"W165","nama":"SEI ROTAN","ac":"SEPTIANI","spd":8943985,"sales":268319554,"beban":21073903,"rasio":0.07854,"mpp":5,"actual":5,"selisih":0},{"kode":"W401","nama":"BUSTAMAM","ac":"SEPTIANI","spd":12858458,"sales":385753751,"beban":29127390,"rasio":0.075508,"mpp":7,"actual":7,"selisih":0},{"kode":"W562","nama":"BANDAR SETIA","ac":"OKI","spd":14684993,"sales":440549780,"beban":32937835,"rasio":0.074765,"mpp":8,"actual":8,"selisih":0},{"kode":"W480","nama":"BT KUIS TANJUNG SARI","ac":"SEPTIANI","spd":9597853,"sales":287935582,"beban":21301854,"rasio":0.073981,"mpp":5,"actual":5,"selisih":0},{"kode":"W073","nama":"M. YAKUB LUBIS 2","ac":"OKI","spd":9628182,"sales":288845453,"beban":21089348,"rasio":0.073013,"mpp":5,"actual":5,"selisih":0},{"kode":"W561","nama":"DESA KOLAM","ac":"SEPTIANI","spd":15264866,"sales":457945990,"beban":33008095,"rasio":0.072079,"mpp":8,"actual":8,"selisih":0},{"kode":"W705","nama":"RUMBIA","ac":"SEPTIANI","spd":11691375,"sales":350741240,"beban":25107201,"rasio":0.071583,"mpp":6,"actual":6,"selisih":0},{"kode":"W785","nama":"DS BROMO MEDAN","ac":"ROGA","spd":46264171,"sales":1387925127,"beban":98849323,"rasio":0.071221,"mpp":23,"actual":23,"selisih":0},{"kode":"W853","nama":"PANCASILA","ac":"SEPTIANI","spd":10289712,"sales":308691345,"beban":21899726,"rasio":0.070944,"mpp":5,"actual":5,"selisih":0},{"kode":"W015","nama":"MEDAN BATANG KUIS","ac":"SEPTIANI","spd":15488630,"sales":464658915,"beban":32669605,"rasio":0.070309,"mpp":8,"actual":8,"selisih":0},{"kode":"W080","nama":"BESAR TEMBUNG 3","ac":"SEPTIANI","spd":10351951,"sales":310558527,"beban":21635429,"rasio":0.069666,"mpp":5,"actual":5,"selisih":0},{"kode":"W709","nama":"TERUSAN","ac":"OKI","spd":10661488,"sales":319844652,"beban":22096294,"rasio":0.069084,"mpp":5,"actual":5,"selisih":0},{"kode":"W042","nama":"UTAMA BATANG KUIS","ac":"SEPTIANI","spd":15943076,"sales":478292278,"beban":32944376,"rasio":0.068879,"mpp":8,"actual":8,"selisih":0},{"kode":"W713","nama":"SIMPANG JERMAL","ac":"SEPTIANI","spd":19137897,"sales":574136906,"beban":39344613,"rasio":0.068528,"mpp":9,"actual":9,"selisih":0}],"listrikToko":[{"kode":"W023","nama":"GARUDA RAYA","ac":"OKI","spd":7410870,"okt":6624000,"nov":15330000,"ubah":8706000,"ubahPct":1.314312,"kwh":300.77,"catatan":"Lonjakan tagihan Nov; penjualan turun — cek tagihan dobel/tunggakan/token."},{"kode":"W480","nama":"BT KUIS TANJUNG SARI","ac":"SEPTIANI","spd":9597853,"okt":9733423,"nov":10164619,"ubah":431196,"ubahPct":0.044301,"kwh":199.42,"catatan":"-"},{"kode":"W470","nama":"GARUDA MANDALA","ac":"OKI","spd":7526962,"okt":9780569,"nov":9588278,"ubah":-192291,"ubahPct":-0.019661,"kwh":188.12,"catatan":"-"},{"kode":"W261","nama":"CEMARA HIJAU","ac":"ROGA","spd":13737302,"okt":9462204,"nov":9349374,"ubah":-112830,"ubahPct":-0.011924,"kwh":183.43,"catatan":"-"},{"kode":"W597","nama":"PUSAKA PSR XI","ac":"SEPTIANI","spd":9740389,"okt":9000287,"nov":9245018,"ubah":244731,"ubahPct":0.027191,"kwh":181.38,"catatan":"-"},{"kode":"W561","nama":"DESA KOLAM","ac":"SEPTIANI","spd":15264866,"okt":9096166,"nov":9049020,"ubah":-47146,"ubahPct":-0.005183,"kwh":177.54,"catatan":"-"},{"kode":"W709","nama":"TERUSAN","ac":"OKI","spd":10661488,"okt":9148079,"nov":9049020,"ubah":-99059,"ubahPct":-0.010828,"kwh":177.54,"catatan":"-"},{"kode":"W713","nama":"SIMPANG JERMAL","ac":"SEPTIANI","spd":19137897,"okt":6438543,"nov":8988102,"ubah":2549559,"ubahPct":0.395984,"kwh":176.34,"catatan":"Di bawah rata-rata Jan–Sep, tetapi naik vs Okt yang sangat rendah."},{"kode":"W842","nama":"SAMPALI","ac":"OKI","spd":7755893,"okt":8438665,"nov":8987802,"ubah":549137,"ubahPct":0.065074,"kwh":176.34,"catatan":"-"},{"kode":"W785","nama":"DS BROMO MEDAN","ac":"ROGA","spd":46264171,"okt":9571411,"nov":8979321,"ubah":-592090,"ubahPct":-0.06186,"kwh":176.17,"catatan":"Dark store SAPA; beban listrik dibaca terpisah dari toko reguler."},{"kode":"W073","nama":"M. YAKUB LUBIS 2","ac":"OKI","spd":9628182,"okt":8432655,"nov":8528031,"ubah":95376,"ubahPct":0.01131,"kwh":167.31,"catatan":"-"},{"kode":"W804","nama":"MEDAN TEMBUNG","ac":"OKI","spd":7863706,"okt":9201052,"nov":8490692,"ubah":-710360,"ubahPct":-0.077204,"kwh":166.58,"catatan":"-"},{"kode":"W472","nama":"KAPTEN SIHOMBING","ac":"OKI","spd":12346557,"okt":9439000,"nov":8383000,"ubah":-1056000,"ubahPct":-0.111876,"kwh":164.47,"catatan":"-"},{"kode":"W087","nama":"PELAJAR","ac":"ROGA","spd":11687478,"okt":8821000,"nov":8268000,"ubah":-553000,"ubahPct":-0.062691,"kwh":162.21,"catatan":"-"},{"kode":"W432","nama":"SIDOMULYO","ac":"SEPTIANI","spd":8828077,"okt":8141605,"nov":8194578,"ubah":52973,"ubahPct":0.006506,"kwh":160.77,"catatan":"-"},{"kode":"W853","nama":"PANCASILA","ac":"SEPTIANI","spd":10289712,"okt":6813588,"nov":7789339,"ubah":975751,"ubahPct":0.143207,"kwh":152.82,"catatan":"-"},{"kode":"W705","nama":"RUMBIA","ac":"SEPTIANI","spd":11691375,"okt":7761263,"nov":7748020,"ubah":-13243,"ubahPct":-0.001706,"kwh":152.01,"catatan":"-"},{"kode":"W202","nama":"DENAI","ac":"ROGA","spd":7438448,"okt":7370857,"nov":7728950,"ubah":358093,"ubahPct":0.048582,"kwh":151.64,"catatan":"Listrik Okt–Nov sama-sama tinggi — cek aset/pemakaian."},{"kode":"W343","nama":"HM JONI RAYA","ac":"ROGA","spd":7013910,"okt":7733717,"nov":7636779,"ubah":-96938,"ubahPct":-0.012534,"kwh":149.83,"catatan":"-"},{"kode":"W181","nama":"MANDALA BY PASS","ac":"ROGA","spd":7879737,"okt":7494395,"nov":7607343,"ubah":112948,"ubahPct":0.015071,"kwh":149.25,"catatan":"-"},{"kode":"W046","nama":"SUTRISNO","ac":"ROGA","spd":7262685,"okt":6771272,"nov":7600938,"ubah":829666,"ubahPct":0.122527,"kwh":149.13,"catatan":"-"},{"kode":"W401","nama":"BUSTAMAM","ac":"SEPTIANI","spd":12858458,"okt":8539000,"nov":7583000,"ubah":-956000,"ubahPct":-0.111957,"kwh":148.77,"catatan":"-"},{"kode":"W042","nama":"UTAMA BATANG KUIS","ac":"SEPTIANI","spd":15943076,"okt":8921000,"nov":7521000,"ubah":-1400000,"ubahPct":-0.156933,"kwh":147.56,"catatan":"-"},{"kode":"W185","nama":"AR HAKIM 2","ac":"ROGA","spd":8478363,"okt":8208351,"nov":7446078,"ubah":-762273,"ubahPct":-0.092866,"kwh":146.09,"catatan":"-"},{"kode":"W418","nama":"PENDIDIKAN","ac":"OKI","spd":10503246,"okt":8137367,"nov":7255378,"ubah":-881989,"ubahPct":-0.108388,"kwh":142.35,"catatan":"-"},{"kode":"W882","nama":"GAMA CITY","ac":"OKI","spd":11591092,"okt":6688045,"nov":7041899,"ubah":353854,"ubahPct":0.052908,"kwh":138.16,"catatan":"-"},{"kode":"W015","nama":"MEDAN BATANG KUIS","ac":"SEPTIANI","spd":15488630,"okt":8133000,"nov":6980000,"ubah":-1153000,"ubahPct":-0.141768,"kwh":136.94,"catatan":"-"},{"kode":"W028","nama":"IBRAHIM UMAR","ac":"ROGA","spd":6965323,"okt":7415000,"nov":6968000,"ubah":-447000,"ubahPct":-0.060283,"kwh":136.71,"catatan":"-"},{"kode":"W247","nama":"LAU DENDANG","ac":"OKI","spd":8050456,"okt":6930000,"nov":6712000,"ubah":-218000,"ubahPct":-0.031457,"kwh":131.69,"catatan":"-"},{"kode":"W503","nama":"PERHUBUNGAN RAYA","ac":"OKI","spd":6913525,"okt":5924000,"nov":6433000,"ubah":509000,"ubahPct":0.085922,"kwh":126.21,"catatan":"-"},{"kode":"W802","nama":"TEMBUNG PASAR IX","ac":"SEPTIANI","spd":7839945,"okt":6534424,"nov":6415767,"ubah":-118657,"ubahPct":-0.018159,"kwh":125.87,"catatan":"-"},{"kode":"W818","nama":"AKSARA PANCING","ac":"ROGA","spd":7044054,"okt":6481451,"nov":6408880,"ubah":-72571,"ubahPct":-0.011197,"kwh":125.74,"catatan":"-"},{"kode":"W667","nama":"JL RELA","ac":"ROGA","spd":9773904,"okt":6574683,"nov":6320416,"ubah":-254267,"ubahPct":-0.038674,"kwh":124.0,"catatan":"-"},{"kode":"W049","nama":"BERINGIN PASAR VII","ac":"SEPTIANI","spd":8801245,"okt":5912822,"nov":5985151,"ubah":72329,"ubahPct":0.012233,"kwh":117.42,"catatan":"-"},{"kode":"W562","nama":"BANDAR SETIA","ac":"OKI","spd":14684993,"okt":8794753,"nov":5891869,"ubah":-2902884,"ubahPct":-0.33007,"kwh":115.59,"catatan":"-"},{"kode":"W559","nama":"H.M YAMIN MEDAN","ac":"ROGA","spd":6656592,"okt":5671504,"nov":5739840,"ubah":68336,"ubahPct":0.012049,"kwh":112.61,"catatan":"-"},{"kode":"W080","nama":"BESAR TEMBUNG 3","ac":"SEPTIANI","spd":10351951,"okt":6830000,"nov":5680000,"ubah":-1150000,"ubahPct":-0.168375,"kwh":111.44,"catatan":"-"},{"kode":"W383","nama":"SIMPANG SOSRO","ac":"OKI","spd":8068897,"okt":5828422,"nov":5578043,"ubah":-250379,"ubahPct":-0.042958,"kwh":109.44,"catatan":"-"},{"kode":"W078","nama":"HM YAMIN","ac":"ROGA","spd":10336505,"okt":6272211,"nov":5577743,"ubah":-694468,"ubahPct":-0.110721,"kwh":109.43,"catatan":"-"},{"kode":"W313","nama":"GARUDA RAYA 2","ac":"OKI","spd":7550601,"okt":7615000,"nov":4977000,"ubah":-2638000,"ubahPct":-0.346422,"kwh":97.65,"catatan":"-"},{"kode":"W165","nama":"SEI ROTAN","ac":"SEPTIANI","spd":8943985,"okt":4118000,"nov":4618000,"ubah":500000,"ubahPct":0.121418,"kwh":90.6,"catatan":"-"},{"kode":"W051","nama":"M. YAKUB LUBIS","ac":"SEPTIANI","spd":6695517,"okt":7224000,"nov":4477000,"ubah":-2747000,"ubahPct":-0.38026,"kwh":87.84,"catatan":"-"},{"kode":"W200","nama":"METEOROLOGI","ac":"OKI","spd":7352014,"okt":7112000,"nov":4318000,"ubah":-2794000,"ubahPct":-0.392857,"kwh":84.72,"catatan":"-"},{"kode":"W925","nama":"TANGGUK BONGKAR","ac":"OKI","spd":8589636,"okt":1707121,"nov":1528604,"ubah":-178517,"ubahPct":-0.104572,"kwh":29.99,"catatan":"-"},{"kode":"W134","nama":"WAHIDIN","ac":"ROGA","spd":11217082,"okt":1251028,"nov":1051852,"ubah":-199176,"ubahPct":-0.15921,"kwh":20.64,"catatan":"-"}],"kopi":[{"kode":"W261","nama":"CEMARA HIJAU","ac":"ROGA EXAUDI SEMBIRING","status":"RUSAK — UNIT LAGI SERVICE","vendor":"FAISAL","bulan":["-",1129980,"-",3424350,"-","-","-","-","-","-","-"],"total":4554330},{"kode":"W882","nama":"GAMA CITY","ac":"OKI YUDISTIA","status":"-","vendor":"-","bulan":["-",4528800,"-","-","-","-","-","-","-","-","-"],"total":4528800},{"kode":"W925","nama":"TANGGUK BONGKAR","ac":"OKI YUDISTIA","status":"RUSAK — UNIT LAGI SERVICE","vendor":"SEDAYA","bulan":["-","-","-","-","-","-",1900000,2100000,"-","-","-"],"total":4000000},{"kode":"W713","nama":"SIMPANG JERMAL","ac":"SEPTIANI","status":"RUSAK","vendor":"-","bulan":[2381000,"-","-","-","-","-","-","-","-","-","-"],"total":2381000},{"kode":"TOTAL","nama":"4 TOKO KLAIM UTAMA","ac":"AREA","status":"-","vendor":"-","bulan":[2381000,5658780,"-",3424350,"-","-",1900000,2100000,"-","-","-"],"total":15464130}]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const num=(n,d=2)=>n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=n=>num(n*100,2)+"%";
+const SCOPES=["SEPTIANI","OKI","ROGA","AREA PROJECT"];
+const LABEL={SEPTIANI:"Septiani",OKI:"Oki",ROGA:"Roga","AREA PROJECT":"Area Project"};
+const COLOR={SEPTIANI:"#d9232e",OKI:"#0e7c7b",ROGA:"#b7791f","AREA PROJECT":"#7d93b8"};
+const MPP={SEPTIANI:92,OKI:93,ROGA:104}; // actual Nov; MPP below
+const MPPV={SEPTIANI:92,OKI:90,ROGA:98};
+
+/* tabs */
+$$(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  $$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+  $$("section.room").forEach(s=>s.classList.toggle("active",s.id==="room-"+b.dataset.room));
+  window.scrollTo({top:document.querySelector(".tabs").offsetTop,behavior:"smooth"});
+}));
+
+/* line chart */
+function lineChart(elId,legendId,readId,series,fmt,axisFmt){
+  const W=720,H=300,P={l:64,r:14,t:14,b:34};
+  const all=series.flatMap(s=>s.values);
+  let min=Math.min(...all),max=Math.max(...all);
+  const pad=(max-min)*0.12||1; min-=pad; max+=pad;
+  const x=i=>P.l+i*(W-P.l-P.r)/(DATA.months.length-1);
+  const y=v=>P.t+(max-v)*(H-P.t-P.b)/(max-min);
+  const xSplit=(x(8)+x(9))/2;
+  let g='<rect x="'+P.l+'" y="'+P.t+'" width="'+(xSplit-P.l)+'" height="'+(H-P.t-P.b)+'" fill="rgba(138,129,117,0.13)"/>'+
+        '<rect x="'+xSplit+'" y="'+P.t+'" width="'+(W-P.r-xSplit)+'" height="'+(H-P.t-P.b)+'" fill="rgba(255,199,44,0.20)"/>'+
+        '<text x="'+(P.l+6)+'" y="'+(H-P.b-8)+'" font-size="11" font-weight="700" letter-spacing=".06em" fill="#8a8175">HISTORY · BEFORE</text>'+
+        '<text x="'+(W-P.r-6)+'" y="'+(H-P.b-8)+'" text-anchor="end" font-size="11" font-weight="700" letter-spacing=".06em" fill="#b7791f">PROJECT · AFTER</text>';
+  for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,yy=y(v);
+    g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/>'+
+       '<text x="'+(P.l-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+axisFmt(v)+'</text>';}
+  DATA.months.forEach((m,i)=>{g+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11.5" font-weight="'+(i>=9?"800":"400")+'" fill="'+(i>=9?"#b7791f":"var(--muted)")+'">'+m+'</text>';});
+  series.forEach(s=>{
+    const pts=s.values.map((v,i)=>x(i)+","+y(v)).join(" ");
+    g+='<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.label==="Area Project"?3.4:2.2)+'" stroke-linejoin="round"/>';
+    s.values.forEach((v,i)=>{
+      g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="9" fill="transparent" data-m="'+i+'" style="cursor:pointer"><title>'+s.label+" "+DATA.months[i]+": "+fmt(v)+'</title></circle>'+
+         '<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.4" fill="'+s.color+'" pointer-events="none"/>';
+    });
+    const lv=s.values[s.values.length-1];
+    g+='<text x="'+(x(DATA.months.length-1)-4)+'" y="'+(y(lv)-9)+'" text-anchor="end" font-size="12" font-weight="800" fill="'+s.color+'">'+fmt(lv)+'</text>';
+  });
+  document.getElementById(elId).innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg>';
+  document.getElementById(legendId).innerHTML=series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.label+'</span>').join("")+
+    '<span class="zone"><i class="zone-hist"></i>History Jan–Sep</span><span class="zone"><i class="zone-proj"></i>Project Okt–Nov</span>';
+  const read=document.getElementById(readId);
+  document.querySelectorAll("#"+elId+" circle[data-m]").forEach(c=>c.addEventListener("click",()=>{
+    const i=+c.dataset.m;
+    read.innerHTML="<b>"+DATA.months[i]+" 2026</b> ("+(i<=8?"History — before project":"Project — after")+") — "+series.map(s=>s.label+" <b>"+fmt(s.values[i])+"</b>").join(" · ");
+  }));
+}
+const FMT={
+  rasio:{f:v=>pct(v),a:v=>num(v*100,1)+"%" },
+  spd:{f:v=>rp(v),a:v=>"Rp"+num(v/1e6,1)+" jt"},
+  beban:{f:v=>rp(v),a:v=>"Rp"+num(v/1e6,0)+" jt"},
+  actual:{f:v=>v+" orang",a:v=>Math.round(v)},
+  kwh:{f:v=>num(v,2)+" kWh",a:v=>num(v,0)}
+};
+function drawMetric(kind,metric){
+  const src=kind==="gaji"?DATA.gaji:DATA.listrik;
+  const series=SCOPES.map(s=>({label:LABEL[s],color:COLOR[s],values:src[s][metric]}));
+  lineChart("chart-"+kind,"legend-"+kind,"read-"+kind,series,FMT[metric].f,FMT[metric].a);
+}
+$$(".metric").forEach(box=>{
+  box.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    drawMetric(box.dataset.chart,b.dataset.m);
+  }));
+});
+drawMetric("gaji","rasio");
+drawMetric("listrik","kwh");
+
+/* monthly tables */
+function monthTable(id,rows){
+  const cols=rows[0].length+1;
+  document.querySelector("#"+id+" tbody").innerHTML=rows.map((r,i)=>{
+    const phase=i===0?'<tr class="phase-row"><td colspan="'+cols+'">History — Before Project · Jan–Sep 2026</td></tr>'
+      :i===9?'<tr class="phase-row proj"><td colspan="'+cols+'">Project — After · Okt–Nov 2026</td></tr>':"";
+    const cls=(i===rows.length-1?"hl ":"")+(i>=9?"proj-row":"");
+    return phase+'<tr'+(cls?' class="'+cls.trim()+'"':"")+'><td>'+DATA.months[i]+" 2026</td>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>";
+  }).join("");
+}
+monthTable("tbl-gaji-bulan",DATA.months.map((m,i)=>[
+  rp(DATA.gaji["AREA PROJECT"].spd[i]),rp(DATA.gaji["AREA PROJECT"].beban[i]),
+  pct(DATA.gaji["AREA PROJECT"].rasio[i]),DATA.gaji["AREA PROJECT"].actual[i]+" orang"]));
+monthTable("tbl-listrik-bulan",DATA.months.map((m,i)=>[
+  rp(DATA.listrik["AREA PROJECT"].spd[i]),rp(DATA.listrik["AREA PROJECT"].beban[i]),
+  num(DATA.listrik["AREA PROJECT"].kwh[i],2)]));
+
+/* Before vs After: History Jan-Sep (0-8) vs Project Okt-Nov (9-10) */
+const DAYS=[31,28,31,30,31,30,31,31,30,31,30];
+function aggBA(kind,scope,idx){
+  const d=(kind==="gaji"?DATA.gaji:DATA.listrik)[scope];
+  const sales=idx.reduce((t,i)=>t+d.sales[i],0), beban=idx.reduce((t,i)=>t+d.beban[i],0);
+  const tokoHari=idx.reduce((t,i)=>t+DATA.gaji[scope].toko[i]*DAYS[i],0);
+  return {spd:sales/tokoHari,bebanBln:beban/idx.length,rasio:beban/sales,
+    kwh:beban/1699/tokoHari,
+    actual:kind==="gaji"?idx.reduce((t,i)=>t+d.actual[i],0)/idx.length:null};
+}
+const HIST=[0,1,2,3,4,5,6,7,8],AFTER=[9,10];
+const sgn=(v,d)=>(v>0?"+":"")+num(v,d);
+const dPct=(h,a,lowerBetter)=>'<span class="'+((a-h<0)===lowerBetter?"down":"up")+'">('+sgn((a/h-1)*100,2)+'%)</span>';
+function baCard(scope,rows){
+  return '<div class="ac'+(scope==="AREA PROJECT"?" area-card":"")+'"><h4><i style="background:'+COLOR[scope]+'"></i>'+
+    LABEL[scope]+" — "+DATA.gaji[scope].toko[10]+' toko</h4><dl>'+rows+"</dl></div>";
+}
+$("#ba-gaji").innerHTML=SCOPES.map(s=>{
+  const h=aggBA("gaji",s,HIST),a=aggBA("gaji",s,AFTER),dp=(a.rasio-h.rasio)*100;
+  return baCard(s,
+    "<dt>Rasio gaji Before</dt><dd>"+pct(h.rasio)+"</dd>"+
+    "<dt>Rasio gaji After</dt><dd>"+pct(a.rasio)+' <span class="'+(dp<0?"down":"up")+'">('+sgn(dp,2)+" poin)</span></dd>"+
+    "<dt>SPD Before</dt><dd>"+rp(h.spd)+"/hari</dd>"+
+    "<dt>SPD After</dt><dd>"+rp(a.spd)+"/hari "+dPct(h.spd,a.spd,false)+"</dd>"+
+    "<dt>Beban gaji/bln Before</dt><dd>"+rp(h.bebanBln)+"</dd>"+
+    "<dt>Beban gaji/bln After</dt><dd>"+rp(a.bebanBln)+" "+dPct(h.bebanBln,a.bebanBln,true)+"</dd>"+
+    "<dt>Actual rata-rata Before</dt><dd>"+num(h.actual,1)+" orang</dd>"+
+    "<dt>Actual rata-rata After</dt><dd>"+num(a.actual,1)+" orang</dd>");
+}).join("");
+$("#ba-listrik").innerHTML=SCOPES.map(s=>{
+  const h=aggBA("listrik",s,HIST),a=aggBA("listrik",s,AFTER),dk=a.kwh-h.kwh;
+  return baCard(s,
+    "<dt>kWh/toko/hari Before</dt><dd>"+num(h.kwh,2)+"</dd>"+
+    "<dt>kWh/toko/hari After</dt><dd>"+num(a.kwh,2)+' <span class="'+(dk<0?"down":"up")+'">('+sgn(dk,2)+" kWh · "+sgn((a.kwh/h.kwh-1)*100,2)+"%)</span></dd>"+
+    "<dt>Beban listrik/bln Before</dt><dd>"+rp(h.bebanBln)+"</dd>"+
+    "<dt>Beban listrik/bln After</dt><dd>"+rp(a.bebanBln)+" "+dPct(h.bebanBln,a.bebanBln,true)+"</dd>"+
+    "<dt>SPD Before</dt><dd>"+rp(h.spd)+"/hari</dd>"+
+    "<dt>SPD After</dt><dd>"+rp(a.spd)+"/hari "+dPct(h.spd,a.spd,false)+"</dd>");
+}).join("");
+
+/* AC cards Nov (index 10) vs Okt (9) */
+const NOV=10,OKT=9;
+function delta(now,before,fmt,invert){
+  const d=now-before, good=invert?d<0:d>0;
+  const cls=d===0?"":(good?"down":"up");
+  return '<span class="'+cls+'">'+(d>0?"+":"")+fmt(d)+"</span>";
+}
+$("#ac-gaji").innerHTML=["SEPTIANI","OKI","ROGA"].map(s=>{
+  const d=DATA.gaji[s], sel=d.actual[NOV]-MPPV[s];
+  return '<div class="ac"><h4><i style="background:'+COLOR[s]+'"></i>'+LABEL[s]+" — "+d.toko[NOV]+' toko</h4><dl>'+
+  "<dt>SPD Nov</dt><dd>"+rp(d.spd[NOV])+"</dd>"+
+  "<dt>Pembebanan gaji</dt><dd>"+rp(d.beban[NOV])+"</dd>"+
+  "<dt>Rasio gaji</dt><dd>"+pct(d.rasio[NOV])+"</dd>"+
+  "<dt>Rasio Okt</dt><dd>"+pct(d.rasio[OKT])+"</dd>"+
+  "<dt>MPP (15 Okt)</dt><dd>"+MPPV[s]+" orang</dd>"+
+  "<dt>Actual Nov</dt><dd>"+d.actual[NOV]+" orang</dd>"+
+  "<dt>Selisih actual − MPP</dt><dd>"+(sel>0?'<span class="pill bad">+'+sel+" di atas MPP</span>":'<span class="pill good">Sesuai MPP</span>')+"</dd>"+
+  "</dl></div>";
+}).join("");
+$("#ac-listrik").innerHTML=["SEPTIANI","OKI","ROGA"].map(s=>{
+  const d=DATA.listrik[s];
+  return '<div class="ac"><h4><i style="background:'+COLOR[s]+'"></i>'+LABEL[s]+"</h4><dl>"+
+  "<dt>SPD Nov</dt><dd>"+rp(d.spd[NOV])+"</dd>"+
+  "<dt>Pembebanan listrik Nov</dt><dd>"+rp(d.beban[NOV])+"</dd>"+
+  "<dt>Pembebanan listrik Okt</dt><dd>"+rp(d.beban[OKT])+"</dd>"+
+  "<dt>kWh/toko/hari Nov</dt><dd>"+num(d.kwh[NOV],2)+"</dd>"+
+  "<dt>kWh/toko/hari Okt</dt><dd>"+num(d.kwh[OKT],2)+"</dd>"+
+  "</dl></div>";
+}).join("");
+
+/* store lists */
+function renderStores(kind,ac,q){
+  const el=document.getElementById("list-"+kind);
+  let rows=DATA[kind].filter(r=>(ac==="SEMUA"||r.ac===ac)&&
+    (r.kode+" "+r.nama).toLowerCase().includes(q.toLowerCase()));
+  if(!rows.length){el.innerHTML='<p class="sub">Tidak ada toko yang cocok.</p>';return;}
+  if(kind==="gajiToko"){
+    const max=Math.max(...DATA.gajiToko.map(r=>r.rasio));
+    el.innerHTML=rows.map(r=>'<div class="store"><div class="store-top"><b>'+r.kode+" · "+r.nama+'</b><span class="val">'+pct(r.rasio)+'</span></div>'+
+      "<small>AC "+LABEL[r.ac]+" · rasio gaji November</small>"+
+      '<div class="bar"><i style="width:'+Math.round(r.rasio/max*100)+'%"></i></div>'+
+      '<div class="nums"><span>SPD <b>'+rp(r.spd)+'/hari</b></span><span>Beban gaji <b>'+rp(r.beban)+'</b></span><span>Net Sales <b>'+rp(r.sales)+'</b></span>'+
+      "<span>MPP <b>"+r.mpp+"</b> · Actual <b>"+r.actual+"</b> "+
+      (r.selisih>0?'<span class="pill bad">+'+r.selisih+" di atas MPP</span>":r.selisih<0?'<span class="pill good">'+r.selisih+" di bawah MPP</span>":'<span class="pill good">Sesuai MPP</span>')+"</span></div></div>").join("");
+  }else{
+    const max=Math.max(...DATA.listrikToko.map(r=>r.kwh));
+    el.innerHTML=rows.map(r=>'<div class="store"><div class="store-top"><b>'+r.kode+" · "+r.nama+'</b><span class="val">'+num(r.kwh,2)+' kWh/hari</span></div>'+
+      "<small>AC "+LABEL[r.ac]+" · penggunaan November"+(r.catatan&&r.catatan!=="-"?" · "+r.catatan:"")+"</small>"+
+      '<div class="bar teal"><i style="width:'+Math.round(r.kwh/max*100)+'%"></i></div>'+
+      '<div class="nums"><span>SPD <b>'+rp(r.spd)+'/hari</b></span><span>Listrik Nov <b>'+rp(r.nov)+'</b></span><span>Listrik Okt <b>'+rp(r.okt)+'</b></span>'+
+      "<span>Perubahan <b>"+(r.ubah>0?"+":"")+rp(r.ubah).replace("Rp-","-Rp")+" ("+(r.ubahPct>0?"+":"")+num(r.ubahPct*100,2)+"%)</b></span></div></div>").join("");
+  }
+}
+$$(".filters").forEach(box=>{
+  const kind=box.dataset.filter; let ac="SEMUA";
+  const input=box.querySelector("input");
+  box.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    ac=b.dataset.ac; renderStores(kind,ac,input.value);
+  }));
+  input.addEventListener("input",()=>renderStores(kind,ac,input.value));
+  renderStores(kind,ac,"");
+});
+
+/* kopi chart + cards */
+(function(){
+  const total=DATA.kopi.find(r=>r.kode==="TOTAL");
+  const vals=total.bulan.map(v=>typeof v==="number"?v:0);
+  const W=720,H=280,P={l:64,r:14,t:26,b:34},max=Math.max(...vals)*1.15;
+  const bw=(W-P.l-P.r)/vals.length;
+  const xSplit=P.l+9*bw;
+  let g='<rect x="'+P.l+'" y="'+P.t+'" width="'+(xSplit-P.l)+'" height="'+(H-P.t-P.b)+'" fill="rgba(138,129,117,0.13)"/>'+
+        '<rect x="'+xSplit+'" y="'+P.t+'" width="'+(W-P.r-xSplit)+'" height="'+(H-P.t-P.b)+'" fill="rgba(255,199,44,0.20)"/>'+
+        '<text x="'+(P.l+6)+'" y="'+(H-P.b-8)+'" font-size="11" font-weight="700" letter-spacing=".06em" fill="#8a8175">HISTORY · BEFORE</text>'+
+        '<text x="'+(W-P.r-6)+'" y="'+(H-P.b-8)+'" text-anchor="end" font-size="11" font-weight="700" letter-spacing=".06em" fill="#b7791f">PROJECT · AFTER</text>';
+  for(let i=0;i<=4;i++){const v=max*i/4,yy=P.t+(H-P.t-P.b)*(1-i/4);
+    g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)"/>'+
+       '<text x="'+(P.l-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">Rp'+num(v/1e6,1)+' jt</text>';}
+  vals.forEach((v,i)=>{
+    const h=(H-P.t-P.b)*v/max, xx=P.l+i*bw+bw*0.18, yy=H-P.b-h;
+    g+='<rect x="'+xx+'" y="'+(v?yy:H-P.b-2)+'" width="'+bw*0.64+'" height="'+(v?h:2)+'" rx="4" fill="'+(v?"#b7791f":"var(--line)")+'" data-m="'+i+'" style="cursor:pointer"><title>'+DATA.months[i]+": "+(v?rp(v):"-")+"</title></rect>"+
+       '<text x="'+(P.l+i*bw+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11.5" font-weight="'+(i>=9?"800":"400")+'" fill="'+(i>=9?"#b7791f":"var(--muted)")+'">'+DATA.months[i]+"</text>";
+    if(v) g+='<text x="'+(P.l+i*bw+bw/2)+'" y="'+(yy-7)+'" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">'+rp(v)+"</text>";
+  });
+  $("#chart-kopi").innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Biaya perbaikan mesin kopi per bulan">'+g+"</svg>";
+  $$("#chart-kopi rect[data-m]").forEach(r=>r.addEventListener("click",()=>{
+    const i=+r.dataset.m;
+    $("#read-kopi").innerHTML="<b>"+DATA.months[i]+" 2026</b> ("+(i<=8?"History — before project":"Project — after")+") — "+(vals[i]?rp(vals[i]):"tidak ada biaya tercatat (-)");
+  }));
+  $("#list-kopi").innerHTML=DATA.kopi.filter(r=>r.kode!=="TOTAL").map(r=>{
+    const aktif=r.bulan.map((v,i)=>typeof v==="number"?DATA.months[i]+" "+rp(v):null).filter(Boolean).join(" · ");
+    return '<div class="ac"><h4>'+r.kode+" · "+r.nama+'</h4><dl>'+
+      "<dt>AC</dt><dd>"+r.ac+"</dd>"+
+      "<dt>Total Jan–Nov</dt><dd>"+rp(r.total)+"</dd>"+
+      "<dt>Bulan klaim</dt><dd>"+aktif+"</dd>"+
+      "<dt>Status mesin 24 Nov</dt><dd>"+(r.status==="-"?"-":'<span class="pill bad">'+r.status+"</span>")+"</dd>"+
+      "<dt>Vendor</dt><dd>"+r.vendor+"</dd></dl></div>";
+  }).join("");
+})();
+</script>
+</body>
+</html>
