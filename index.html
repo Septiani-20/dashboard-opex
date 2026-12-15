@@ -108,6 +108,38 @@ tr.phase-row td{background:var(--chip);font-weight:800;font-size:12px;letter-spa
 tr.phase-row.proj td{background:rgba(255,199,44,.28);color:var(--ink)}
 tr.proj-row td{background:rgba(255,199,44,.13)}
 tr.hl.proj-row td{background:rgba(255,199,44,.30)}
+
+.rekap-nov{grid-template-columns:repeat(2,1fr)}
+@media(min-width:820px){.insight.rekap-nov{grid-template-columns:repeat(4,1fr)}}
+.rekap-btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.rekap-btns button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:700;cursor:pointer;font-size:13.5px}
+.rekap-btns button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.rekap-btns.scope button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy)}
+.rekap-grid{display:grid;gap:10px}
+@media(min-width:820px){.rekap-grid{grid-template-columns:repeat(2,1fr)}}
+.rekap-grid .ac dl dd{white-space:nowrap}
+.rekap-grid .ac dl dt.rekap-total,.rekap-grid .ac dl dd.rekap-total{border-top:2px solid var(--line);padding-top:8px;margin-top:2px}
+.rekap-grid .ac dl dd.rekap-total{font-size:15px}
+.ac.proj-card{background:rgba(255,199,44,.13)}
+
+.stack-table td.num{white-space:nowrap}
+.stack-table .hl-num{font-weight:800}
+.stack-table td .pct-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+@media(max-width:820px){
+  .stack-table thead{display:none}
+  .stack-table,.stack-table tbody,.stack-table tr,.stack-table td{display:block;width:100%}
+  .stack-table tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .stack-table tr.area-row{border:2px solid var(--navy2)}
+  .stack-table td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding:7px 0;text-align:right}
+  .stack-table td:last-child{border-bottom:0}
+  .stack-table td::before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:600;text-align:left}
+  .stack-table td.scope-cell{display:block;border-bottom:2px solid var(--line);padding:2px 0 8px;text-align:left;font-size:15px;font-weight:800}
+  .stack-table td.scope-cell::before{content:""}
+}
+@media(max-width:560px){
+  #gerak-monthly th,#gerak-monthly td{padding:8px 4px;font-size:11.5px}
+  #gerak-monthly td:first-child{white-space:normal}
+}
 @media(max-width:560px){
   th,td{padding:8px 5px;font-size:12px}
   .card{padding:14px}
@@ -144,6 +176,84 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
       <div><b>Listrik Area: 146,91 → 140,94 kWh/toko/hari</b>Turun 5,96 kWh (−4,06%); beban listrik rata-rata Rp337.365.498 → Rp328.655.839/bulan (−2,58%). Ketiga AC turun: Septiani −6,73%, Roga −4,23%, Oki −1,23%.</div>
       <div><b>Mesin kopi: Rp1.718.237/bulan → tidak ada klaim</b>History Jan–Sep total klaim Rp15.464.130 (rata-rata Rp1.718.237/bulan); Okt–Nov tidak ada biaya tercatat (-). Catatan: September 2026 (history) juga sudah tidak ada klaim — klaim terakhir Agustus 2026.</div>
     </div>
+  </div>
+
+
+  <div class="card" id="rekap-opex" aria-label="Rekap OPEX per AC dan per Area">
+    <h2>Rekap OPEX per AC dan per Area</h2>
+    <p class="sub">Total OPEX Actual beserta seluruh komponennya untuk <b>Septiani, Oki, Roga, dan Area Project</b> — History Jan&ndash;Sep 2026, Oktober 2026, November 2026, dan After Project Okt&ndash;Nov 2026. Pilih periode untuk melihat rincian per AC dan per area; rincian per bulan Jan&ndash;Nov ada di bawahnya. Semua rupiah ditampilkan penuh.</p>
+    <div class="insight rekap-nov">
+      <div><b>Septiani — Nov 2026</b>Rp981.000.629 (19,07% Net Sales)</div>
+      <div><b>Oki — Nov 2026</b>Rp1.087.228.862 (24,74% Net Sales)</div>
+      <div><b>Roga — Nov 2026</b>Rp1.126.590.029 (23,22% Net Sales)</div>
+      <div><b>Area Project — Nov 2026</b>Rp3.194.819.520 (22,20% Net Sales)</div>
+    </div>
+    <div class="rekap-btns" id="rekap-periods" role="group" aria-label="Pilih periode rekap OPEX">
+      <button aria-pressed="false" data-period="History Jan–Sep 2026">History Jan–Sep 2026</button>
+      <button aria-pressed="false" data-period="Okt 2026">Okt 2026</button>
+      <button aria-pressed="true" data-period="Nov 2026">Nov 2026</button>
+      <button aria-pressed="false" data-period="After Project Okt–Nov 2026">After Project Okt–Nov 2026</button>
+    </div>
+    <div class="rekap-grid" id="rekap-cards"></div>
+    <p class="scroll-note">&dagger; By. Gaji adalah bagian dari Biaya Pegawai, jangan dijumlahkan lagi ke Total OPEX. Target, GAP, dan ACV &ldquo;-&rdquo; karena basis REG STORE hanya actual.</p>
+    <h3 style="margin-top:22px">Rincian OPEX per Bulan — Jan–Nov 2026</h3>
+    <p class="sub">Pilih AC atau Area Project. Jan&ndash;Sep 2026 adalah History (before project); Okt&ndash;Nov 2026 masa project (after), ditandai kuning.</p>
+    <div class="rekap-btns scope" id="rekap-scopes" role="group" aria-label="Pilih AC atau area untuk rincian bulanan">
+      <button aria-pressed="false" data-scope="SEPTIANI">Septiani</button>
+      <button aria-pressed="false" data-scope="OKI">Oki</button>
+      <button aria-pressed="false" data-scope="ROGA">Roga</button>
+      <button aria-pressed="true" data-scope="AREA PROJECT">Area Project</button>
+    </div>
+    <div class="rekap-grid" id="rekap-months"></div>
+    <div class="warn"><b>Catatan basis:</b> Laba Rugi Santoso REG STORE kolom Total OPEX, 45 toko (Jan&ndash;Apr aktif 44), By. Gaji bagian Biaya Pegawai jangan dijumlah lagi, klaim mesin kopi terpisah tidak ditambahkan, target REG STORE tidak ada dan target IKT beda basis tidak dicampur.</div>
+  </div>
+
+
+  <div class="card" id="pergerakan-opex" aria-label="Pergerakan dan Total OPEX">
+    <h2>Pergerakan dan Total OPEX</h2>
+    <p class="sub">Total OPEX Actual per AC dan Area Project dari bulan ke bulan, Januari&ndash;November 2026. <b>Jan&ndash;Sep 2026 = History (before project)</b>, <b>Okt&ndash;Nov 2026 = masa project (after)</b>. Basis Laba Rugi Santoso REG STORE kolom Total OPEX, 45 toko project (Jan&ndash;Apr aktif 44). Semua rupiah ditampilkan penuh; biaya naik ditandai <span class="up">merah</span>, turun <span class="down">hijau</span>.</p>
+    <div class="insight">
+      <div><b>Total Area Jan&ndash;Nov: Rp33.349.354.830</b>History Jan&ndash;Sep Rp27.124.239.030 (rata-rata Rp3.013.804.337/bulan); After Okt&ndash;Nov Rp6.225.115.800 (rata-rata Rp3.112.557.900/bulan, +3,28% dari rata-rata history).</div>
+      <div><b>November naik Rp164.523.240 (+5,43%)</b>Total Area November Rp3.194.819.520 (22,20% Net Sales), naik dari Oktober Rp3.030.296.280 dan +6,01% di atas rata-rata bulanan history. Kenaikan per AC: Roga +Rp74.983.176 (+7,13%), Septiani +Rp49.152.129 (+5,27%), Oki +Rp40.387.935 (+3,86%).</div>
+      <div><b>Pendorong utama: By. Lain2</b>Okt ke Nov By. Lain2 Area naik Rp194.266.875 &mdash; lebih besar dari kenaikan totalnya &mdash; ditahan Biaya Pegawai yang turun Rp47.453.694 dan Listrik turun Rp6.882.189. Rincian komponen per AC ada di tabel pendorong di bawah.</div>
+    </div>
+
+    <h3 style="margin-top:22px">Total dan Rata-rata Bulanan per AC dan Area</h3>
+    <table class="stack-table" id="gerak-summary">
+      <thead><tr><th>Scope</th><th>Total History Jan&ndash;Sep</th><th>Rata-rata/bln History</th><th>Okt 2026</th><th>Nov 2026</th><th>Total After Okt&ndash;Nov</th><th>Rata-rata/bln After</th><th>Total YTD Jan&ndash;Nov</th><th>Nov vs rata-rata History</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <h3 style="margin-top:22px">Grafik Total OPEX Jan&ndash;Nov 2026</h3>
+    <p class="sub">Skala Area Project sekitar tiga kali per AC, jadi grafiknya dipisah: pilih per AC atau Area Project.</p>
+    <div class="metric" id="gerak-chart-btns">
+      <button aria-pressed="true" data-gerak="ac">Per AC</button>
+      <button aria-pressed="false" data-gerak="area">Area Project</button>
+    </div>
+    <div class="legend" id="legend-gerak"></div>
+    <div id="chart-gerak"></div>
+    <p class="readout" id="read-gerak">Ketuk titik pada grafik untuk membaca Total OPEX bulan tersebut.</p>
+
+    <h3 style="margin-top:22px">Pergerakan per Bulan</h3>
+    <p class="sub">Pilih AC atau Area Project. Delta adalah perubahan Total OPEX terhadap bulan sebelumnya; Januari tidak ada pembanding (&ldquo;-&rdquo;).</p>
+    <div class="rekap-btns scope" id="gerak-scopes" role="group" aria-label="Pilih AC atau area untuk pergerakan bulanan">
+      <button aria-pressed="false" data-scope="SEPTIANI">Septiani</button>
+      <button aria-pressed="false" data-scope="OKI">Oki</button>
+      <button aria-pressed="false" data-scope="ROGA">Roga</button>
+      <button aria-pressed="true" data-scope="AREA PROJECT">Area Project</button>
+    </div>
+    <table id="gerak-monthly">
+      <thead><tr><th>Bulan</th><th>Total OPEX</th><th>OPEX % Net Sales</th><th>Delta vs bulan lalu</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <h3 style="margin-top:22px">Pendorong Perubahan Okt ke Nov 2026</h3>
+    <p class="sub">Delta tiap komponen OPEX dari Oktober ke November 2026. By. Gaji adalah bagian dari Biaya Pegawai, jadi tidak ditampilkan terpisah agar tidak terhitung dua kali.</p>
+    <table class="stack-table" id="gerak-drivers">
+      <thead><tr><th>Scope</th><th>Biaya Pegawai</th><th>Perlengkapan</th><th>Listrik</th><th>Genset</th><th>Penyusutan</th><th>Sewa Tempat</th><th>By. Lain2</th><th>Total OPEX</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="warn"><b>Catatan basis:</b> sheet PERGERAKAN_OPEX pada Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx, dari Laba Rugi Santoso REG STORE kolom Total OPEX, 45 toko project (Jan&ndash;Apr aktif 44). Klaim mesin kopi terpisah tidak ditambahkan ke Total OPEX.</div>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Ruang project OPEX">
@@ -321,6 +431,102 @@ const LABEL={SEPTIANI:"Septiani",OKI:"Oki",ROGA:"Roga","AREA PROJECT":"Area Proj
 const COLOR={SEPTIANI:"#d9232e",OKI:"#0e7c7b",ROGA:"#b7791f","AREA PROJECT":"#7d93b8"};
 const MPP={SEPTIANI:92,OKI:93,ROGA:104}; // actual Nov; MPP below
 const MPPV={SEPTIANI:92,OKI:90,ROGA:98};
+
+
+/* Rekap OPEX per AC dan per Area — sheet REKAP_OPEX_AC_AREA, Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx.
+   Kolom: periode, scope, toko, Net Sales, By. Gaji, Biaya Pegawai, Perlengkapan, Listrik, Genset,
+   Penyusutan, Sewa Tempat, By. Lain2, Total OPEX Actual, OPEX % Net Sales, Target, GAP, ACV. */
+const REKAP=[["History Jan–Sep 2026","SEPTIANI",15,50329617788,3572732507,4674342532,70306170,1073063649,10197940,616417501,1166507528,980711905,8591547225,0.170705592503992,"-","-","-"],["History Jan–Sep 2026","OKI",16,41321132184,3492696264,4543065480,102342302,1048348208,12455930,819791557,1746927490,993002689,9265933656,0.224242008053881,"-","-","-"],["History Jan–Sep 2026","ROGA",14,41280440681,4010016602,5203272693,68172649,914877621,10732814,629248223,1383529851,1056924298,9266758149,0.224483023827436,"-","-","-"],["History Jan–Sep 2026","AREA PROJECT",45,132931190653,11075445373,14420680705,240821121,3036289478,33386684,2065457281,4296964869,3030638892,27124239030,0.204047213424909,"-","-","-"],["Okt 2026","SEPTIANI",15,5515761315,388337614,499204164,6013804,113197121,498300,72151796,131030250,109753065,931848500,0.168942861516842,"-","-","-"],["Okt 2026","OKI",16,4786459587,391072130,497883619,6566591,119800728,204000,99533637,201376646,121475706,1046840927,0.218708819738751,"-","-","-"],["Okt 2026","ROGA",14,5214897366,468123603,596955723,5613609,99099084,305000,71873639,153725539,124034259,1051606853,0.201654371926138,"-","-","-"],["Okt 2026","AREA PROJECT",45,15517118268,1247533347,1594043506,18194004,332096933,1007300,243559072,486132435,355263030,3030296280,0.195287309644935,"-","-","-"],["Nov 2026","SEPTIANI",15,5144189260,387339965,478615830,16689763,110438614,198000,75964256,131030250,168063916,981000629,0.19070072647366,"-","-","-"],["Nov 2026","OKI",16,4394943537,389232723,487090206,8805402,118092616,329000,101086671,206608127,165216840,1087228862,0.247381758797781,"-","-","-"],["Nov 2026","ROGA",14,4852666663,454920125,580883776,7126707,96683514,0,71921344,153725539,216249149,1126590029,0.23215895655679,"-","-","-"],["Nov 2026","AREA PROJECT",45,14391799460,1231492813,1546589812,32621872,325214744,527000,248972271,491363916,549529905,3194819520,0.221988885328729,"-","-","-"],["After Project Okt–Nov 2026","SEPTIANI",15,10659950575,775677579,977819994,22703567,223635735,696300,148116052,262060500,277816981,1912849129,0.179442588925887,"-","-","-"],["After Project Okt–Nov 2026","OKI",16,9181403124,780304853,984973825,15371993,237893344,533000,200620308,407984773,286692546,2134069789,0.232433949384227,"-","-","-"],["After Project Okt–Nov 2026","ROGA",14,10067564029,923043728,1177839499,12740316,195782598,305000,143794983,307451078,340283408,2178196882,0.216357887143863,"-","-","-"],["After Project Okt–Nov 2026","AREA PROJECT",45,29908917728,2479026160,3140633318,50815876,657311677,1534300,492531343,977496351,904792935,6225115800,0.208135775978687,"-","-","-"],["Jan 2026","SEPTIANI",15,5473479027,366277716,503098013,10673476,115752744,184000,66337452,124297224,118025170,938368079,0.17143905628781,"-","-","-"],["Jan 2026","OKI",15,4460936498,351244775,481849549,7544075,111642740,480000,83584022,180692762,104397419,970190567,0.217485850209922,"-","-","-"],["Jan 2026","ROGA",14,4179964165,390868044,538228400,7149480,99480736,558000,67862959,153725539,123325025,990330139,0.236923117019114,"-","-","-"],["Jan 2026","AREA PROJECT",44,14114379690,1108390535,1523175962,25367031,326876220,1222000,217784433,458715525,345747614,2898888785,0.205385489739507,"-","-","-"],["Feb 2026","SEPTIANI",15,5320015496,421260821,541464908,9435356,112068804,614250,67509710,126651956,99752330,957497314,0.179980173877298,"-","-","-"],["Feb 2026","OKI",15,4367146230,402220385,512957431,6722852,102614048,344000,84563391,180692762,108197463,996091947,0.228087610201227,"-","-","-"],["Feb 2026","ROGA",14,4234023747,486146823,615223744,7325481,97239881,450000,70121087,153725539,114260427,1058346159,0.249962263378869,"-","-","-"],["Feb 2026","AREA PROJECT",44,13921185473,1309628029,1669646083,23483689,311922733,1408250,222194188,461070257,322210220,3011935420,0.216356245367294,"-","-","-"],["Mar 2026","SEPTIANI",15,6860407850,399536387,511326101,8692412,110754638,342120,68128005,132392696,91421200,923057172,0.134548439711205,"-","-","-"],["Mar 2026","OKI",15,5294713564,380183176,485068531,8340910,109830180,356000,84314213,180692762,98230663,966833259,0.182603505801282,"-","-","-"],["Mar 2026","ROGA",14,5112407384,436963293,556764435,9327191,97227720,813000,69573390,153725539,106917719,994348994,0.194497214191489,"-","-","-"],["Mar 2026","AREA PROJECT",44,17267528798,1216682856,1553159067,26360513,317812538,1511120,222015608,466810997,296569582,2884239425,0.167032553339889,"-","-","-"],["Apr 2026","SEPTIANI",15,5435447289,402396360,576958456,10916741,125146979,639850,68210064,129522326,99125810,1010520226,0.185912984207398,"-","-","-"],["Apr 2026","OKI",15,4367323562,384443329,550035702,8774349,117470311,172000,84173913,180692762,102015672,1043334709,0.238895674705221,"-","-","-"],["Apr 2026","ROGA",14,4554056655,430319639,604290416,8644206,105757179,658060,69956934,153725539,107871563,1050903897,0.230762148258781,"-","-","-"],["Apr 2026","AREA PROJECT",44,14356827506,1217159328,1731284574,28335296,348374469,1469910,222340911,463940627,309013045,3104758832,0.21625660896897,"-","-","-"],["Mei 2026","SEPTIANI",15,5934262184,400366213,512117992,7827080,124898152,689100,68498326,129522326,118279232,961832208,0.162081178447642,"-","-","-"],["Mei 2026","OKI",16,4804515539,379751336,484461630,7814107,127042820,1000000,89740559,218649858,97379548,1026088522,0.213567531142498,"-","-","-"],["Mei 2026","ROGA",14,4784861502,442231047,563191914,6572614,107166565,204000,69704441,153725539,103006709,1003571782,0.209738940527437,"-","-","-"],["Mei 2026","AREA PROJECT",45,15523639225,1222348596,1559771536,22213801,359107537,1893100,227943326,501897723,318665489,2991492512,0.19270561938739,"-","-","-"],["Jun 2026","SEPTIANI",15,5341603875,401195618,513391189,6767450,132440446,3924400,68341791,131030250,107865431,963760957,0.180425388994237,"-","-","-"],["Jun 2026","OKI",16,4512912411,391843994,499284211,26405919,125693252,5943930,98109147,200764348,143249197,1099450004,0.243623164792684,"-","-","-"],["Jun 2026","ROGA",14,4372222013,457800959,582059476,10521830,109162416,4729930,69620278,153725539,101944463,1031763932,0.235981596756121,"-","-","-"],["Jun 2026","AREA PROJECT",45,14226738299,1250840571,1594734876,43695199,367296114,14598260,236071216,485520137,353059091,3094974893,0.217546343227354,"-","-","-"],["Jul 2026","SEPTIANI",15,5389763868,401615593,514139044,6648968,117195406,2005400,69144006,131030250,109808406,949971480,0.176254749422354,"-","-","-"],["Jul 2026","OKI",16,4498190228,398308137,505891059,12478846,108478433,2525000,98786244,201988944,103308817,1033457343,0.229749586081756,"-","-","-"],["Jul 2026","ROGA",14,4460987977,450833002,575797243,5513826,109694539,1515754,70167169,153725539,150739364,1067153434,0.239219078711272,"-","-","-"],["Jul 2026","AREA PROJECT",45,14348942073,1250756732,1595827346,24641640,335368378,6046154,238097419,486744733,363856587,3050582257,0.212599802931827,"-","-","-"],["Agu 2026","SEPTIANI",15,5397792957,401990252,515295936,3106558,116061804,1200700,69057886,131030250,117079837,952832971,0.17652269707091,"-","-","-"],["Agu 2026","OKI",16,4565960094,404138324,513910918,13634821,113328535,921000,98276783,201376646,125534959,1066983662,0.233682213605435,"-","-","-"],["Agu 2026","ROGA",14,4835477764,455958799,582447285,5376639,92291597,995070,70136563,153725539,113120780,1018093473,0.210546614561994,"-","-","-"],["Agu 2026","AREA PROJECT",45,14799230815,1262087375,1611654139,22118018,321681936,3116770,237471232,486132435,355735576,3037910106,0.205274864888307,"-","-","-"],["Sep 2026","SEPTIANI",15,5176845242,378093547,486550893,6238129,118744676,598120,71190261,131030250,119354489,933706818,0.180362126807421,"-","-","-"],["Sep 2026","OKI",16,4449434058,400562808,509606449,10626423,132247889,714000,98243285,201376646,110688951,1063503643,0.239019980774373,"-","-","-"],["Sep 2026","ROGA",14,4746439474,458894996,585269780,7741382,96856988,809000,72105402,153725539,135738248,1052246339,0.221691721713504,"-","-","-"],["Sep 2026","AREA PROJECT",45,14372718774,1237551351,1581427122,24605934,347849553,2121120,241538948,486132435,365781688,3049456800,0.212169795287195,"-","-","-"],["Okt 2026","SEPTIANI",15,5515761315,388337614,499204164,6013804,113197121,498300,72151796,131030250,109753065,931848500,0.168942861516842,"-","-","-"],["Okt 2026","OKI",16,4786459587,391072130,497883619,6566591,119800728,204000,99533637,201376646,121475706,1046840927,0.218708819738751,"-","-","-"],["Okt 2026","ROGA",14,5214897366,468123603,596955723,5613609,99099084,305000,71873639,153725539,124034259,1051606853,0.201654371926138,"-","-","-"],["Okt 2026","AREA PROJECT",45,15517118268,1247533347,1594043506,18194004,332096933,1007300,243559072,486132435,355263030,3030296280,0.195287309644935,"-","-","-"],["Nov 2026","SEPTIANI",15,5144189260,387339965,478615830,16689763,110438614,198000,75964256,131030250,168063916,981000629,0.19070072647366,"-","-","-"],["Nov 2026","OKI",16,4394943537,389232723,487090206,8805402,118092616,329000,101086671,206608127,165216840,1087228862,0.247381758797781,"-","-","-"],["Nov 2026","ROGA",14,4852666663,454920125,580883776,7126707,96683514,0,71921344,153725539,216249149,1126590029,0.23215895655679,"-","-","-"],["Nov 2026","AREA PROJECT",45,14391799460,1231492813,1546589812,32621872,325214744,527000,248972271,491363916,549529905,3194819520,0.221988885328729,"-","-","-"]];
+const REKAP_COLS=[["Net Sales",3],["By. Gaji \u2020",4],["Biaya Pegawai",5],["Perlengkapan",6],["Listrik",7],["Genset",8],["Penyusutan",9],["Sewa Tempat",10],["By. Lain2",11]];
+function rekapDl(r){
+  return REKAP_COLS.map(c=>"<dt>"+c[0]+"</dt><dd>"+rp(r[c[1]])+"</dd>").join("")+
+    '<dt class="rekap-total">Total OPEX Actual</dt><dd class="rekap-total">'+rp(r[12])+"</dd>"+
+    "<dt>OPEX % Net Sales</dt><dd>"+pct(r[13])+"</dd>"+
+    "<dt>Target</dt><dd>"+r[14]+"</dd><dt>GAP</dt><dd>"+r[15]+"</dd><dt>ACV</dt><dd>"+r[16]+"</dd>";
+}
+function renderRekap(period){
+  $("#rekap-cards").innerHTML=REKAP.slice(0,16).filter(r=>r[0]===period).map(r=>
+    '<div class="ac'+(r[1]==="AREA PROJECT"?" area-card":"")+'"><h4><i style="background:'+COLOR[r[1]]+'"></i>'+
+    LABEL[r[1]]+" — "+r[2]+" toko · "+r[0]+"</h4><dl>"+rekapDl(r)+"</dl></div>").join("");
+}
+function renderRekapMonths(scope){
+  $("#rekap-months").innerHTML=REKAP.slice(16).filter(r=>r[1]===scope).map((r,i)=>
+    '<div class="ac'+(i>=9?" proj-card":"")+'"><h4><i style="background:'+COLOR[r[1]]+'"></i>'+
+    r[0]+" · "+LABEL[r[1]]+" — "+r[2]+" toko</h4>"+
+    '<p class="sub" style="margin:-4px 0 10px">'+(i>=9?"Project — after":"History — before project")+"</p>"+
+    "<dl>"+rekapDl(r)+"</dl></div>").join("");
+}
+$$("#rekap-periods button").forEach(b=>b.addEventListener("click",()=>{
+  $$("#rekap-periods button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  renderRekap(b.dataset.period);
+}));
+$$("#rekap-scopes button").forEach(b=>b.addEventListener("click",()=>{
+  $$("#rekap-scopes button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  renderRekapMonths(b.dataset.scope);
+}));
+renderRekap("Nov 2026");
+renderRekapMonths("AREA PROJECT");
+
+/* Pergerakan dan Total OPEX — sheet PERGERAKAN_OPEX, Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx.
+   summary: [scope,totalHistory,rataHistory,okt,nov,totalAfter,rataAfter,ytd,novVsRataHistory]
+   monthly: [scope,bulan,totalOpex,opexPctNetSales,deltaRp,deltaPct]
+   drivers: [scope,pegawai,perlengkapan,listrik,genset,penyusutan,sewa,lain2,total] (delta Okt ke Nov)
+   Persen adalah fraksi. */
+const GERAK={"summary": [["SEPTIANI", 8591547225, 954616358.333333, 931848500, 981000629, 1912849129, 956424564.5, 10504396354, 0.0276386115074867], ["OKI", 9265933656, 1029548184, 1046840927, 1087228862, 2134069789, 1067034894.5, 11400003445, 0.0560252340749114], ["ROGA", 9266758149, 1029639794.33333, 1051606853, 1126590029, 2178196882, 1089098441, 11444955031, 0.0941593702965216], ["AREA PROJECT", 27124239030, 3013804336.66667, 3030296280, 3194819520, 6225115800, 3112557900, 33349354830, 0.060062022318788]], "monthly": [["SEPTIANI", "Jan 2026", 938368079, 0.17143905628781, "-", "-"], ["SEPTIANI", "Feb 2026", 957497314, 0.179980173877298, 19129235, 0.02038564122981], ["SEPTIANI", "Mar 2026", 923057172, 0.134548439711205, -34440142, -0.0359689176109793], ["SEPTIANI", "Apr 2026", 1010520226, 0.185912984207398, 87463054, 0.0947536692775949], ["SEPTIANI", "Mei 2026", 961832208, 0.162081178447642, -48688018, -0.0481811415024562], ["SEPTIANI", "Jun 2026", 963760957, 0.180425388994237, 1928749, 0.0020052863523988], ["SEPTIANI", "Jul 2026", 949971480, 0.176254749422354, -13789477, -0.0143079846717634], ["SEPTIANI", "Agu 2026", 952832971, 0.17652269707091, 2861491, 0.00301218621847469], ["SEPTIANI", "Sep 2026", 933706818, 0.180362126807421, -19126153, -0.0200729336432671], ["SEPTIANI", "Okt 2026", 931848500, 0.168942861516842, -1858318, -0.00199025857386424], ["SEPTIANI", "Nov 2026", 981000629, 0.19070072647366, 49152129, 0.0527469100395612], ["OKI", "Jan 2026", 970190567, 0.217485850209922, "-", "-"], ["OKI", "Feb 2026", 996091947, 0.228087610201227, 25901380, 0.0266972086526172], ["OKI", "Mar 2026", 966833259, 0.182603505801282, -29258688, -0.0293734811210154], ["OKI", "Apr 2026", 1043334709, 0.238895674705221, 76501450, 0.07912579474058], ["OKI", "Mei 2026", 1026088522, 0.213567531142498, -17246187, -0.0165298698981556], ["OKI", "Jun 2026", 1099450004, 0.243623164792684, 73361482, 0.0714962504960171], ["OKI", "Jul 2026", 1033457343, 0.229749586081756, -65992661, -0.0600233396333682], ["OKI", "Agu 2026", 1066983662, 0.233682213605435, 33526319, 0.0324409316234352], ["OKI", "Sep 2026", 1063503643, 0.239019980774373, -3480019, -0.00326154853531394], ["OKI", "Okt 2026", 1046840927, 0.218708819738751, -16662716, -0.015667756391503], ["OKI", "Nov 2026", 1087228862, 0.247381758797781, 40387935, 0.0385807757017509], ["ROGA", "Jan 2026", 990330139, 0.236923117019114, "-", "-"], ["ROGA", "Feb 2026", 1058346159, 0.249962263378869, 68016020, 0.0686801474795871], ["ROGA", "Mar 2026", 994348994, 0.194497214191489, -63997165, -0.0604690293962696], ["ROGA", "Apr 2026", 1050903897, 0.230762148258781, 56554903, 0.0568763113768484], ["ROGA", "Mei 2026", 1003571782, 0.209738940527437, -47332115, -0.0450394323735199], ["ROGA", "Jun 2026", 1031763932, 0.235981596756121, 28192150, 0.0280918121709405], ["ROGA", "Jul 2026", 1067153434, 0.239219078711272, 35389502, 0.03429999915911], ["ROGA", "Agu 2026", 1018093473, 0.210546614561994, -49059961, -0.045972734038918], ["ROGA", "Sep 2026", 1052246339, 0.221691721713504, 34152866, 0.0335459040900855], ["ROGA", "Okt 2026", 1051606853, 0.201654371926138, -639486, -0.00060773411728639], ["ROGA", "Nov 2026", 1126590029, 0.23215895655679, 74983176, 0.0713034303514566], ["AREA PROJECT", "Jan 2026", 2898888785, 0.205385489739507, "-", "-"], ["AREA PROJECT", "Feb 2026", 3011935420, 0.216356245367294, 113046635, 0.0389965408762655], ["AREA PROJECT", "Mar 2026", 2884239425, 0.167032553339889, -127695995, -0.0423966576946062], ["AREA PROJECT", "Apr 2026", 3104758832, 0.21625660896897, 220519407, 0.0764566925646265], ["AREA PROJECT", "Mei 2026", 2991492512, 0.19270561938739, -113266320, -0.0364815195410965], ["AREA PROJECT", "Jun 2026", 3094974893, 0.217546343227354, 103482381, 0.0345922246453546], ["AREA PROJECT", "Jul 2026", 3050582257, 0.212599802931827, -44392636, -0.0143434559357506], ["AREA PROJECT", "Agu 2026", 3037910106, 0.205274864888307, -12672151, -0.00415401058959218], ["AREA PROJECT", "Sep 2026", 3049456800, 0.212169795287195, 11546694, 0.00380086756918672], ["AREA PROJECT", "Okt 2026", 3030296280, 0.195287309644935, -19160520, -0.00628325674264348], ["AREA PROJECT", "Nov 2026", 3194819520, 0.221988885328729, 164523240, 0.0542927901426193]], "drivers": [["SEPTIANI", -20588334, 10675959, -2758507, -300300, 3812460, 0, 58310851, 49152129], ["OKI", -10793413, 2238811, -1708112, 125000, 1553034, 5231481, 43741134, 40387935], ["ROGA", -16071947, 1513098, -2415570, -305000, 47705, 0, 92214890, 74983176], ["AREA PROJECT", -47453694, 14427868, -6882189, -480300, 5413199, 5231481, 194266875, 164523240]]};
+const GERAK_TOKO={SEPTIANI:15,OKI:16,ROGA:14,"AREA PROJECT":45};
+const signedRp=v=>v>0?"+"+rp(v):v<0?"-"+rp(-v):rp(0);
+const signedPct=v=>(v>0?"+":"")+pct(v);
+const deltaCls=v=>v>0?"up":v<0?"down":"";
+(function(){
+  const sumLabels=["Total History Jan–Sep","Rata-rata/bln History","Okt 2026","Nov 2026","Total After Okt–Nov","Rata-rata/bln After","Total YTD Jan–Nov","Nov vs rata-rata History"];
+  document.querySelector("#gerak-summary tbody").innerHTML=GERAK.summary.map(r=>{
+    const cells=r.slice(1,8).map((v,i)=>'<td class="num" data-label="'+sumLabels[i]+'">'+rp(v)+"</td>").join("");
+    return '<tr'+(r[0]==="AREA PROJECT"?' class="hl area-row"':"")+'>'+
+      '<td class="scope-cell"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:'+COLOR[r[0]]+'"></i>'+
+      LABEL[r[0]]+" — "+GERAK_TOKO[r[0]]+" toko</td>"+cells+
+      '<td class="num" data-label="'+sumLabels[7]+'"><span class="'+deltaCls(r[8])+'">'+signedPct(r[8])+"</span></td></tr>";
+  }).join("");
+
+  const drvLabels=["Biaya Pegawai","Perlengkapan","Listrik","Genset","Penyusutan","Sewa Tempat","By. Lain2","Total OPEX"];
+  document.querySelector("#gerak-drivers tbody").innerHTML=GERAK.drivers.map(r=>{
+    const cells=r.slice(1).map((v,i)=>'<td class="num" data-label="'+drvLabels[i]+'"><span class="'+deltaCls(v)+(i===7?" hl-num":"")+'">'+signedRp(v)+"</span></td>").join("");
+    return '<tr'+(r[0]==="AREA PROJECT"?' class="hl area-row"':"")+'>'+
+      '<td class="scope-cell"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:'+COLOR[r[0]]+'"></i>'+
+      LABEL[r[0]]+"</td>"+cells+"</tr>";
+  }).join("");
+
+  function gerakMonthly(scope){
+    const rows=GERAK.monthly.filter(r=>r[0]===scope);
+    document.querySelector("#gerak-monthly tbody").innerHTML=rows.map((r,i)=>{
+      const phase=i===0?'<tr class="phase-row"><td colspan="4">History — Before Project · Jan–Sep 2026</td></tr>'
+        :i===9?'<tr class="phase-row proj"><td colspan="4">Project — After · Okt–Nov 2026</td></tr>':"";
+      const delta=r[4]==="-"?"-":'<span class="'+deltaCls(r[4])+'">'+signedRp(r[4])+'</span><span class="pct-sub '+deltaCls(r[5])+'">'+signedPct(r[5])+"</span>";
+      const cls=(i===rows.length-1?"hl ":"")+(i>=9?"proj-row":"");
+      return phase+'<tr'+(cls?' class="'+cls.trim()+'"':"")+'><td>'+r[1]+"</td>"+
+        '<td class="num">'+rp(r[2])+"</td><td>"+pct(r[3])+"</td>"+
+        '<td class="num">'+delta+"</td></tr>";
+    }).join("");
+  }
+  $$("#gerak-scopes button").forEach(b=>b.addEventListener("click",()=>{
+    $$("#gerak-scopes button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    gerakMonthly(b.dataset.scope);
+  }));
+  gerakMonthly("AREA PROJECT");
+
+  function gerakChart(mode){
+    const scopes=mode==="area"?["AREA PROJECT"]:["SEPTIANI","OKI","ROGA"];
+    const series=scopes.map(s=>({label:LABEL[s],color:COLOR[s],
+      values:GERAK.monthly.filter(r=>r[0]===s).map(r=>r[2])}));
+    const axis=mode==="area"?v=>"Rp"+num(v/1e9,2)+" M":v=>"Rp"+num(v/1e6,0)+" jt";
+    lineChart("chart-gerak","legend-gerak","read-gerak",series,v=>rp(v),axis);
+  }
+  $$("#gerak-chart-btns button").forEach(b=>b.addEventListener("click",()=>{
+    $$("#gerak-chart-btns button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    gerakChart(b.dataset.gerak);
+  }));
+  gerakChart("ac");
+})();
+
 
 /* tabs */
 $$(".tabs button").forEach(b=>b.addEventListener("click",()=>{
