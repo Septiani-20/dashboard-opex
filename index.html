@@ -125,6 +125,14 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
 .stack-table td.num{white-space:nowrap}
 .stack-table .hl-num{font-weight:800}
 .stack-table td .pct-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+a{color:var(--red);font-weight:700}
+.hero .scope a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none}
+#ikt-november{border-top:4px solid var(--red)}
+.ikt-scope div{font-size:12.5px;overflow-wrap:anywhere}
+.ikt-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ikt-filters button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:700;cursor:pointer}
+.ikt-filters button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.ikt-filters input{flex:1 1 180px;min-height:40px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--card);color:var(--ink)}
 @media(max-width:820px){
   .stack-table thead{display:none}
   .stack-table,.stack-table tbody,.stack-table tr,.stack-table td{display:block;width:100%}
@@ -153,7 +161,7 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
     <h1>Monitoring OPEX — Project MDP</h1>
     <p>Tiga ruang project dalam satu dashboard: pergeseran rasio gaji, biaya listrik, dan biaya perbaikan mesin kopi. Dibaca sama seperti dashboard SAPA — Januari–September 2026 adalah <b>History (before project)</b>, Oktober–November 2026 adalah <b>masa project (after)</b> — dibandingkan bulan ke bulan dan per AC.</p>
     <div class="scope">
-      <span><i style="background:#b8b0a2"></i>Jan–Sep 2026 · History (before project)</span><span><i style="background:#ffc72c"></i>Okt–Nov 2026 · Project (after)</span><span>45 toko project</span><span>Septiani 15 toko</span><span>Oki 16 toko</span><span>Roga 14 toko</span><span>Data terakhir: November 2026</span>
+      <span><i style="background:#b8b0a2"></i>Jan–Sep 2026 · History (before project)</span><span><i style="background:#ffc72c"></i>Okt–Nov 2026 · Project (after)</span><span>45 toko project</span><span>Septiani 15 toko</span><span>Oki 16 toko</span><span>Roga 14 toko</span><span>Data terakhir: November 2026</span><a href="#ikt-november">IKT Nov 2026 final MONTHLY ↓</a>
     </div>
   </header>
 
@@ -181,7 +189,7 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
 
   <div class="card" id="rekap-opex" aria-label="Rekap OPEX per AC dan per Area">
     <h2>Rekap OPEX per AC dan per Area</h2>
-    <p class="sub">Total OPEX Actual beserta seluruh komponennya untuk <b>Septiani, Oki, Roga, dan Area Project</b> — History Jan&ndash;Sep 2026, Oktober 2026, November 2026, dan After Project Okt&ndash;Nov 2026. Pilih periode untuk melihat rincian per AC dan per area; rincian per bulan Jan&ndash;Nov ada di bawahnya. Semua rupiah ditampilkan penuh.</p>
+    <p class="sub">Total OPEX Actual beserta seluruh komponennya untuk <b>Septiani, Oki, Roga, dan Area Project</b> — History Jan&ndash;Sep 2026, Oktober 2026, November 2026, dan After Project Okt&ndash;Nov 2026. Pilih periode untuk melihat rincian per AC dan per area; rincian per bulan Jan&ndash;Nov ada di bawahnya. Semua rupiah ditampilkan penuh. <b>IKT November 2026 (final MONTHLY)</b> ditampilkan terpisah <a href="#ikt-november">di bawah Pergerakan OPEX</a> dan tidak dicampur ke rekap REG STORE ini.</p>
     <div class="insight rekap-nov">
       <div><b>Septiani — Nov 2026</b>Rp981.000.629 (19,07% Net Sales)</div>
       <div><b>Oki — Nov 2026</b>Rp1.087.228.862 (24,74% Net Sales)</div>
@@ -254,6 +262,71 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
       <tbody></tbody>
     </table>
     <div class="warn"><b>Catatan basis:</b> sheet PERGERAKAN_OPEX pada Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx, dari Laba Rugi Santoso REG STORE kolom Total OPEX, 45 toko project (Jan&ndash;Apr aktif 44). Klaim mesin kopi terpisah tidak ditambahkan ke Total OPEX.</div>
+  </div>
+
+  <div class="card" id="ikt-november" aria-label="IKT November 2026 final MONTHLY">
+    <h2>IKT November 2026 (final MONTHLY) <span class="pill good">Final · 16 Des 2026</span></h2>
+    <p class="sub">Basis <b>IKT</b>, terpisah dari rekap REG STORE di atas &mdash; rekap REG STORE tidak dihapus dan tidak diganti. Sumber: <b>Report IKT Nasional periode 11-2026, format MONTHLY, proses 16-12-2026 09:14:18</b>; WZ01 789 toko, JHK 30. Scope project 45 toko: Septiani 15, Oki 16, Roga 14. GAP OPEX = Target &minus; Actual (negatif = over target), ACV = Target &divide; Actual. Semua rupiah ditampilkan penuh termasuk sen; kosong &ldquo;-&rdquo;. History Jan&ndash;Sep 2026 tidak diubah.</p>
+    <div class="insight">
+      <div><b>Area over target Rp134.044.543,65</b>Target Rp2.867.828.636,35, actual Rp3.001.873.180, ACV 95,5346%. Ketiga AC over target: Oki GAP -Rp53.523.653,73, Septiani -Rp40.546.899,52, Roga -Rp39.973.990,40.</div>
+      <div><b>Septiani &amp; Oki nyaris sama dengan REG STORE</b>Selisih IKT &minus; REG STORE Septiani hanya -Rp80.000 dan Oki -Rp48.000, karena scope tokonya sama.</div>
+      <div><b>Labour &amp; Listrik turun, total OPEX naik</b>Okt ke Nov sebasis IKT, Labour Area turun Rp46.733.226 (-3,18%) dan Listrik turun Rp5.489.599 (-1,67%), tetapi Total OPEX Area naik Rp90.396.088 (+3,10%) &mdash; komponen OPEX lain yang mendorong naik.</div>
+    </div>
+    <div class="warn"><b>Peringatan scope Roga/Area:</b> IKT Roga memakai <b>W101 HM Joni</b> dan <b>tanpa W785 DS Bromo Medan</b> (dark store, tidak ada barisnya di IKT), sedangkan REG STORE Roga memakai <b>W785 mengganti W101</b>. Jadi selisih Roga -Rp192.818.340 dan Area -Rp192.946.340 terhadap REG STORE <b>bukan like-for-like murni</b> dan bukan penghematan.</div>
+    <div class="insight ikt-scope">
+      <div><b>Septiani &mdash; 15 toko</b>W015 · W042 · W049 · W051 · W080 · W165 · W401 · W432 · W480 · W561 · W597 · W705 · W713 · W802 · W853</div>
+      <div><b>Oki &mdash; 16 toko</b>W023 · W073 · W200 · W247 · W313 · W383 · W418 · W470 · W472 · W503 · W562 · W709 · W804 · W842 · W882 · W925</div>
+      <div><b>Roga &mdash; 14 toko (termasuk W101, tanpa W785)</b>W028 · W046 · W078 · W087 · W101 · W134 · W181 · W185 · W202 · W261 · W343 · W559 · W667 · W818</div>
+    </div>
+
+    <h3 style="margin-top:22px">Rekap OPEX IKT November 2026 per AC dan Area</h3>
+    <table class="stack-table" id="ikt-rekap">
+      <thead><tr><th>Scope</th><th>Target OPEX</th><th>Actual OPEX</th><th>GAP Target&minus;Actual</th><th>ACV</th><th>OPEX % Net Sales</th><th>Actual REG STORE</th><th>Selisih IKT&minus;REG STORE</th></tr></thead>
+      <tbody>
+        <tr><td class="scope-cell">Septiani &mdash; 15 toko</td><td class="num" data-label="Target OPEX">Rp940.373.729,48</td><td class="num hl-num" data-label="Actual OPEX">Rp980.920.629</td><td class="num" data-label="GAP Target−Actual"><span class="up">-Rp40.546.899,52</span></td><td class="num" data-label="ACV">95,8664%</td><td class="num" data-label="OPEX % Net Sales">19,07%</td><td class="num" data-label="Actual REG STORE">Rp981.000.629</td><td class="num" data-label="Selisih IKT−REG STORE"><span class="down">-Rp80.000</span></td></tr>
+        <tr><td class="scope-cell">Oki &mdash; 16 toko</td><td class="num" data-label="Target OPEX">Rp1.033.657.208,27</td><td class="num hl-num" data-label="Actual OPEX">Rp1.087.180.862</td><td class="num" data-label="GAP Target−Actual"><span class="up">-Rp53.523.653,73</span></td><td class="num" data-label="ACV">95,0768%</td><td class="num" data-label="OPEX % Net Sales">24,74%</td><td class="num" data-label="Actual REG STORE">Rp1.087.228.862</td><td class="num" data-label="Selisih IKT−REG STORE"><span class="down">-Rp48.000</span></td></tr>
+        <tr><td class="scope-cell">Roga &mdash; 14 toko (W101, tanpa W785)</td><td class="num" data-label="Target OPEX">Rp893.797.698,60</td><td class="num hl-num" data-label="Actual OPEX">Rp933.771.689</td><td class="num" data-label="GAP Target−Actual"><span class="up">-Rp39.973.990,40</span></td><td class="num" data-label="ACV">95,7191%</td><td class="num" data-label="OPEX % Net Sales">24,95%</td><td class="num" data-label="Actual REG STORE">Rp1.126.590.029</td><td class="num" data-label="Selisih IKT−REG STORE">-Rp192.818.340 †</td></tr>
+        <tr class="hl area-row"><td class="scope-cell">Area Project &mdash; 45 toko</td><td class="num" data-label="Target OPEX">Rp2.867.828.636,35</td><td class="num hl-num" data-label="Actual OPEX">Rp3.001.873.180</td><td class="num" data-label="GAP Target−Actual"><span class="up">-Rp134.044.543,65</span></td><td class="num" data-label="ACV">95,5346%</td><td class="num" data-label="OPEX % Net Sales">22,60%</td><td class="num" data-label="Actual REG STORE">Rp3.194.819.520</td><td class="num" data-label="Selisih IKT−REG STORE">-Rp192.946.340 †</td></tr>
+      </tbody>
+    </table>
+    <p class="scroll-note">† Selisih Roga/Area bukan like-for-like murni karena scope berbeda (IKT W101 vs REG STORE W785), lihat peringatan di atas.</p>
+
+    <h3 style="margin-top:22px">Pergerakan OPEX Okt &rarr; Nov 2026 &mdash; IKT Sebasis</h3>
+    <p class="sub">Scope IKT yang sama di kedua bulan (Roga termasuk W101, tanpa W785). Oktober 31 hari, November 30 hari &mdash; delta rupiah <b>belum dinormalkan per hari</b>. Biaya naik <span class="up">merah</span>, turun <span class="down">hijau</span>.</p>
+    <table class="stack-table" id="ikt-gerak">
+      <thead><tr><th>Scope</th><th>Okt 2026 IKT</th><th>Nov 2026 IKT</th><th>Delta Nov&minus;Okt</th><th>Delta %</th><th>Total Okt&ndash;Nov</th></tr></thead>
+      <tbody>
+        <tr><td class="scope-cell">Septiani &mdash; 15 toko</td><td class="num" data-label="Okt 2026 IKT">Rp931.776.500</td><td class="num hl-num" data-label="Nov 2026 IKT">Rp980.920.629</td><td class="num" data-label="Delta Nov−Okt"><span class="up">+Rp49.144.129</span></td><td class="num" data-label="Delta %"><span class="up">+5,27%</span></td><td class="num" data-label="Total Okt–Nov">Rp1.912.697.129</td></tr>
+        <tr><td class="scope-cell">Oki &mdash; 16 toko</td><td class="num" data-label="Okt 2026 IKT">Rp1.046.784.927</td><td class="num hl-num" data-label="Nov 2026 IKT">Rp1.087.180.862</td><td class="num" data-label="Delta Nov−Okt"><span class="up">+Rp40.395.935</span></td><td class="num" data-label="Delta %"><span class="up">+3,86%</span></td><td class="num" data-label="Total Okt–Nov">Rp2.133.965.789</td></tr>
+        <tr><td class="scope-cell">Roga &mdash; 14 toko (W101, tanpa W785)</td><td class="num" data-label="Okt 2026 IKT">Rp932.915.665</td><td class="num hl-num" data-label="Nov 2026 IKT">Rp933.771.689</td><td class="num" data-label="Delta Nov−Okt"><span class="up">+Rp856.024</span></td><td class="num" data-label="Delta %"><span class="up">+0,09%</span></td><td class="num" data-label="Total Okt–Nov">Rp1.866.687.354</td></tr>
+        <tr class="hl area-row"><td class="scope-cell">Area Project &mdash; 45 toko</td><td class="num" data-label="Okt 2026 IKT">Rp2.911.477.092</td><td class="num hl-num" data-label="Nov 2026 IKT">Rp3.001.873.180</td><td class="num" data-label="Delta Nov−Okt"><span class="up">+Rp90.396.088</span></td><td class="num" data-label="Delta %"><span class="up">+3,10%</span></td><td class="num" data-label="Total Okt–Nov">Rp5.913.350.272</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:22px">Pendukung November 2026 &mdash; Net Sales, Labour, Listrik (IKT)</h3>
+    <p class="sub">Labour IKT komponennya lebih luas daripada By. Gaji REG STORE, jadi jangan dicampur dengan rasio gaji di ruang project di bawah.</p>
+    <table class="stack-table" id="ikt-pendukung">
+      <thead><tr><th>Scope</th><th>Net Sales Actual</th><th>Labour Target</th><th>Labour Actual</th><th>Listrik Target</th><th>Listrik Actual</th></tr></thead>
+      <tbody>
+        <tr><td class="scope-cell">Septiani &mdash; 15 toko</td><td class="num" data-label="Net Sales Actual">Rp5.144.189.231,19</td><td class="num" data-label="Labour Target">Rp493.044.342,83</td><td class="num hl-num" data-label="Labour Actual">Rp479.077.714</td><td class="num" data-label="Listrik Target">Rp120.778.200</td><td class="num hl-num" data-label="Listrik Actual">Rp110.438.614</td></tr>
+        <tr><td class="scope-cell">Oki &mdash; 16 toko</td><td class="num" data-label="Net Sales Actual">Rp4.394.943.509,05</td><td class="num" data-label="Labour Target">Rp495.020.339,71</td><td class="num hl-num" data-label="Labour Actual">Rp487.566.946</td><td class="num" data-label="Listrik Target">Rp116.833.200</td><td class="num hl-num" data-label="Listrik Actual">Rp118.092.616</td></tr>
+        <tr><td class="scope-cell">Roga &mdash; 14 toko (W101, tanpa W785)</td><td class="num" data-label="Net Sales Actual">Rp3.743.300.119,17</td><td class="num" data-label="Labour Target">Rp466.682.685,96</td><td class="num hl-num" data-label="Labour Actual">Rp457.305.155</td><td class="num" data-label="Listrik Target">Rp103.428.000</td><td class="num hl-num" data-label="Listrik Actual">Rp94.610.989</td></tr>
+        <tr class="hl area-row"><td class="scope-cell">Area Project &mdash; 45 toko</td><td class="num" data-label="Net Sales Actual">Rp13.282.432.859,41</td><td class="num" data-label="Labour Target">Rp1.454.747.368,50</td><td class="num hl-num" data-label="Labour Actual">Rp1.423.949.815</td><td class="num" data-label="Listrik Target">Rp341.039.400</td><td class="num hl-num" data-label="Listrik Actual">Rp323.142.219</td></tr>
+      </tbody>
+    </table>
+    <p class="sub" style="margin-top:10px">Net Sales Area actual <b>Rp13.282.432.859,41</b> (target Rp13.349.015.814,44). Pergerakan Okt &rarr; Nov sebasis IKT Area: Labour <span class="down">-Rp46.733.226 (-3,18%)</span>, Listrik <span class="down">-Rp5.489.599 (-1,67%)</span> &mdash; keduanya turun, belum dinormalkan per hari (Okt 31 hari, Nov 30 hari).</p>
+
+    <h3 style="margin-top:22px">Per Toko IKT November 2026 &mdash; 45 Toko</h3>
+    <p class="sub">Urut per AC lalu kode toko, sama seperti sheet IKT_Nov_Toko. KET IKT: <b>1 OK dari 45 toko</b> (W667 JL Rela), 44 NOK. W785 DS Bromo Medan: &ldquo;-&rdquo; &mdash; tidak ada di IKT November, jangan dijumlahkan ke total IKT dan jangan diisi nol.</p>
+    <div class="ikt-filters" id="ikt-filters">
+      <button aria-pressed="true" data-ac="SEMUA">Semua AC</button>
+      <button aria-pressed="false" data-ac="SEPTIANI">Septiani</button>
+      <button aria-pressed="false" data-ac="OKI">Oki</button>
+      <button aria-pressed="false" data-ac="ROGA">Roga</button>
+      <input type="search" placeholder="Cari kode / nama toko…" aria-label="Cari toko IKT November">
+    </div>
+    <div id="list-iktToko"></div>
+    <div class="warn"><b>Catatan basis IKT:</b> sheet IKT_Nov_Rekap dan IKT_Nov_Toko pada Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx, dari Report IKT Nasional 11-2026 MONTHLY (proses 16-12-2026 09:14:18, WZ01 789 toko, JHK 30). Biaya di IKT ditampilkan positif. Oktober pembanding sebasis IKT scope yang sama.</div>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Ruang project OPEX">
@@ -333,7 +406,7 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
       <div class="legend" id="legend-listrik"></div>
       <div id="chart-listrik"></div>
       <p class="readout" id="read-listrik">Ketuk titik pada grafik untuk membaca nilai bulan tersebut.</p>
-      <div class="warn"><b>Catatan basis:</b> kWh adalah estimasi dari biaya ÷ tarif Rp1.699/kWh, bukan stand meter. Angka listrik basis Laba Rugi; IKT November final belum terbit.</div>
+      <div class="warn"><b>Catatan basis:</b> kWh adalah estimasi dari biaya ÷ tarif Rp1.699/kWh, bukan stand meter. Angka listrik ruang ini basis Laba Rugi REG STORE; <a href="#ikt-november">IKT November 2026 (final MONTHLY)</a> ada di bagian IKT di atas (Listrik Area IKT Rp323.142.219, scope Roga W101 tanpa W785).</div>
     </div>
 
     <div class="card">
@@ -413,9 +486,10 @@ tr.hl.proj-row td{background:rgba(255,199,44,.30)}
       <li><b>Gaji &amp; listrik:</b> REPORT LABA RUGI ALL STORE WZ01 2026_11 dari Santoso, sheet REG STORE. Pembebanan gaji = By. Gaji, bukan Labour IKT yang komponennya lebih luas — rasio di dashboard ini jangan dicampur dengan rasio Labour IKT.</li>
       <li><b>SPD:</b> rata-rata tertimbang per toko-hari dari kolom SPD Laba Rugi.</li>
       <li><b>MPP &amp; actual:</b> MPP snapshot 15 Oktober 2026 (project 280); actual November 289 dari Karyawan Tetap + Kontrak Laba Rugi.</li>
-      <li><b>Listrik:</b> kWh estimasi biaya ÷ Rp1.699/kWh, bukan stand meter. IKT November final belum terbit; angka Laba Rugi dapat berbeda dari IKT (mis. Oktober project Rp332.096.933 vs IKT Rp328.631.818).</li>
+      <li><b>Listrik:</b> kWh estimasi biaya ÷ Rp1.699/kWh, bukan stand meter. Angka Laba Rugi REG STORE dapat berbeda dari IKT (mis. Listrik November Area REG STORE Rp325.214.744 vs IKT Rp323.142.219 karena scope Roga berbeda &mdash; REG STORE W785, IKT W101; Oktober project Rp332.096.933 vs IKT Rp328.631.818).</li>
+      <li><b>IKT November 2026 (final MONTHLY):</b> Report IKT Nasional periode 11-2026, format MONTHLY, proses 16-12-2026 09:14:18, WZ01 789 toko, JHK 30. Scope 45 toko (Septiani 15, Oki 16, Roga 14 termasuk W101 tanpa W785 dark store); rekap REG STORE Roga memakai W785 mengganti W101, jadi selisih Roga/Area bukan like-for-like murni. GAP OPEX = Target &minus; Actual, ACV = Target &divide; Actual. Pergerakan Okt &rarr; Nov sebasis IKT scope sama, belum dinormalkan per hari (Okt 31 hari, Nov 30 hari). History Jan&ndash;Sep 2026 tidak diubah.</li>
       <li><b>Mesin kopi:</b> lampiran email Arif Rahman 24 November 2026. “-” = tidak ada biaya tercatat.</li>
-      <li>Data pendukung: <b>Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx</b> (sheet OPEX_Gaji_Bulanan, OPEX_Listrik_Bulanan, OPEX_Mesin_Kopi, dan rincian per toko November).</li>
+      <li>Data pendukung: <b>Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx</b> (sheet REKAP_OPEX_AC_AREA, PERGERAKAN_OPEX, IKT_Nov_Rekap, IKT_Nov_Toko, OPEX_Gaji_Bulanan, OPEX_Listrik_Bulanan, OPEX_Mesin_Kopi, dan rincian per toko November).</li>
     </ul>
   </div>
 </div>
@@ -747,6 +821,46 @@ $$(".filters").forEach(box=>{
       "<dt>Status mesin 24 Nov</dt><dd>"+(r.status==="-"?"-":'<span class="pill bad">'+r.status+"</span>")+"</dd>"+
       "<dt>Vendor</dt><dd>"+r.vendor+"</dd></dl></div>";
   }).join("");
+})();
+/* IKT November 2026 (final MONTHLY) per toko — sheet IKT_Nov_Toko,
+   Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx.
+   [ac,kode,nama,netSalesActual,opexTarget,opexActual,labourActual,listrikActual,ket] */
+const IKT_TOKO=[["SEPTIANI","W015","MEDAN BATANG KUIS",464658913.61,71060618.17,79892943,41739245,6980000,"NOK"],["SEPTIANI","W042","UTAMA BATANG KUIS",478292276.16,66160911.49,72946823,37437999,7521000,"NOK"],["SEPTIANI","W049","BERINGIN PASAR VII",264037349.07,50737795.51,53054174,27225739,5985151,"NOK"],["SEPTIANI","W051","M. YAKUB LUBIS",200865506.5,48042061.95,50375274,27238363,4477000,"NOK"],["SEPTIANI","W080","BESAR TEMBUNG 3",310558522.71,53410968.15,51473857,27565823,5680000,"NOK"],["SEPTIANI","W165","SEI ROTAN",268319551.21,48237604.26,51974084,26837086,4618000,"NOK"],["SEPTIANI","W401","BUSTAMAM",385753748.65,67169157.57,70545155,37019058,7583000,"NOK"],["SEPTIANI","W432","SIDOMULYO",264842303.34,43495034.38,51657794,27074319,8194578,"NOK"],["SEPTIANI","W480","BT KUIS TANJUNG SARI",287935581.48,60751070.29,57909638,26988410,10164619,"NOK"],["SEPTIANI","W561","DESA KOLAM",457945987.53,67704718.87,78326823,31409737,9049020,"NOK"],["SEPTIANI","W597","PUSAKA PSR XI",292211656.9,61697836.59,67448325,31341527,9245018,"NOK"],["SEPTIANI","W705","RUMBIA",350741238.73,67535829.26,68632267,31995616,7748020,"NOK"],["SEPTIANI","W713","SIMPANG JERMAL",574136906.64,100145612.02,97354287,50349811,8988102,"NOK"],["SEPTIANI","W802","TEMBUNG PASAR IX",235198346.11,66851776.42,65631196,26754793,6415767,"NOK"],["SEPTIANI","W853","PANCASILA",308691342.55,67372734.55,63697989,28100188,7789339,"NOK"],["OKI","W023","GARUDA RAYA",222326091.78,53046250.13,66800276,26904783,15330000,"NOK"],["OKI","W073","M. YAKUB LUBIS 2",288845450,56361079.69,56824598,27164995,8528031,"NOK"],["OKI","W200","METEOROLOGI",220560425.74,68841336.44,65260171,29821538,4318000,"NOK"],["OKI","W247","LAU DENDANG",241513688.91,52088238.66,53441564,26680388,6712000,"NOK"],["OKI","W313","GARUDA RAYA 2",226518019.99,61014191.19,65744753,28470400,4977000,"NOK"],["OKI","W383","SIMPANG SOSRO",242066909.96,61547142.87,61110645,29733514,5578043,"NOK"],["OKI","W418","PENDIDIKAN",315097381.43,53256538.87,58010193,31818222,7255378,"NOK"],["OKI","W470","GARUDA MANDALA",225808854.85,49959784.47,58123392,27869600,9588278,"NOK"],["OKI","W472","KAPTEN SIHOMBING",370396717.22,65779557.74,70505695,37834769,8383000,"NOK"],["OKI","W503","PERHUBUNGAN RAYA",207405743.64,53008192.34,57973447,27313549,6433000,"NOK"],["OKI","W562","BANDAR SETIA",440549776.67,68503199.25,68099399,34356382,5891869,"NOK"],["OKI","W709","TERUSAN",319844648.94,71431554.59,68852455,28258273,9049020,"NOK"],["OKI","W804","MEDAN TEMBUNG",235911181.38,90791242.01,89678367,34510722,8490692,"NOK"],["OKI","W842","SAMPALI",232676792.94,68780247.66,72956684,27034196,8987802,"NOK"],["OKI","W882","GAMA CITY",347732748.61,85812598.59,90872106,37200030,7041899,"NOK"],["OKI","W925","TANGGUK BONGKAR",257689076.99,73436053.77,82927117,32595585,1528604,"NOK"],["ROGA","W028","IBRAHIM UMAR",208959698.61,56067216.13,55721154,30175328,6968000,"NOK"],["ROGA","W046","SUTRISNO",217880547.9,54182986.36,62005196,32935041,7600938,"NOK"],["ROGA","W078","HM YAMIN",310095138.28,59209165,63891539,31960521,5577743,"NOK"],["ROGA","W087","PELAJAR",350624356.21,68945475.27,70811133,39783130,8268000,"NOK"],["ROGA","W101","HM JONI",278558598.03,60977816.18,62924244,34578101,6906796,"NOK"],["ROGA","W134","WAHIDIN",336512471.87,55934534.57,63656191,34766935,1051852,"NOK"],["ROGA","W181","MANDALA BY PASS",236392096.43,62652121.74,66742992,30227266,7607343,"NOK"],["ROGA","W185","AR HAKIM 2",254350882.97,61104369.64,58173122,29968869,7446078,"NOK"],["ROGA","W202","DENAI",223153444.97,59516754.25,57682842,30229787,7728950,"NOK"],["ROGA","W261","CEMARA HIJAU",412119075.43,84800113.96,88917444,34317475,9349374,"NOK"],["ROGA","W343","HM JONI RAYA",210417302.19,73168205.76,82706683,36085836,7636779,"NOK"],["ROGA","W559","H.M YAMIN MEDAN",199697770.06,52616281.15,55228491,29839856,5739840,"NOK"],["ROGA","W667","JL RELA",293217116.37,70388640.65,71802535,29212818,6320416,"OK"],["ROGA","W818","AKSARA PANCING",211321619.85,74234017.94,73508123,33224192,6408880,"NOK"]];
+(function(){
+  const rpSen=n=>{
+    const neg=n<0,a=Math.abs(n);
+    const sen=Math.round(a*100)%100;
+    return (neg?"-Rp":"Rp")+a.toLocaleString("id-ID",{minimumFractionDigits:sen?2:0,maximumFractionDigits:2});
+  };
+  const max=Math.max(...IKT_TOKO.map(r=>r[5]));
+  function renderIkt(ac,q){
+    const rows=IKT_TOKO.filter(r=>(ac==="SEMUA"||r[0]===ac)&&
+      (r[1]+" "+r[2]).toLowerCase().includes(q.toLowerCase()));
+    const el=document.getElementById("list-iktToko");
+    if(!rows.length){el.innerHTML='<p class="sub">Tidak ada toko yang cocok.</p>';return;}
+    el.innerHTML=rows.map(r=>{
+      const gap=r[4]-r[5], acv=r[4]/r[5];
+      return '<div class="store"><div class="store-top"><b>'+r[1]+" · "+r[2]+'</b><span class="val">'+rpSen(r[5])+'</span></div>'+
+        "<small>AC "+LABEL[r[0]]+" · OPEX actual IKT November · KET IKT "+
+        (r[8]==="OK"?'<span class="pill good">OK</span>':'<span class="pill bad">NOK</span>')+"</small>"+
+        '<div class="bar"><i style="width:'+Math.round(r[5]/max*100)+'%"></i></div>'+
+        '<div class="nums"><span>Target OPEX <b>'+rpSen(r[4])+'</b></span>'+
+        '<span>GAP <b class="'+(gap<0?"up":"down")+'">'+rpSen(gap)+'</b></span>'+
+        "<span>ACV <b>"+pct(acv)+"</b></span>"+
+        "<span>Labour actual <b>"+rpSen(r[6])+"</b></span>"+
+        "<span>Listrik actual <b>"+rpSen(r[7])+"</b></span>"+
+        "<span>Net Sales actual <b>"+rpSen(r[3])+"</b></span></div></div>";
+    }).join("");
+  }
+  const box=document.getElementById("ikt-filters");
+  const input=box.querySelector("input");
+  let ac="SEMUA";
+  box.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    ac=b.dataset.ac; renderIkt(ac,input.value);
+  }));
+  input.addEventListener("input",()=>renderIkt(ac,input.value));
+  renderIkt("SEMUA","");
 })();
 </script>
 </body>
