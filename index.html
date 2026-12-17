@@ -144,6 +144,19 @@ a{color:var(--red);font-weight:700}
   .stack-table td.scope-cell{display:block;border-bottom:2px solid var(--line);padding:2px 0 8px;text-align:left;font-size:15px;font-weight:800}
   .stack-table td.scope-cell::before{content:""}
 }
+
+/* Progress Pergerakan */
+#progress-pergerakan{border-top:4px solid var(--teal)}
+.prog-select{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.prog-select label{flex:1 1 280px;font-size:13px;font-weight:800;color:var(--muted)}
+.prog-select select{display:block;width:100%;min-height:50px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;font:inherit;font-weight:700}
+.prog-summary{display:grid;gap:10px;margin-top:12px}
+@media(min-width:820px){.prog-summary{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:820px){
+  .stack-table tr.phase-row{border:0;padding:6px 2px 2px;margin-bottom:6px}
+  .stack-table tr.phase-row td{display:block;border:0;padding:0;text-align:left}
+  .stack-table tr.phase-row td::before{content:""}
+}
 @media(max-width:560px){
   #gerak-monthly th,#gerak-monthly td{padding:8px 4px;font-size:11.5px}
   #gerak-monthly td:first-child{white-space:normal}
@@ -161,7 +174,7 @@ a{color:var(--red);font-weight:700}
     <h1>Monitoring OPEX — Project MDP</h1>
     <p>Tiga ruang project dalam satu dashboard: pergeseran rasio gaji, biaya listrik, dan biaya perbaikan mesin kopi. Dibaca sama seperti dashboard SAPA — Januari–September 2026 adalah <b>History (before project)</b>, Oktober–November 2026 adalah <b>masa project (after)</b> — dibandingkan bulan ke bulan dan per AC.</p>
     <div class="scope">
-      <span><i style="background:#b8b0a2"></i>Jan–Sep 2026 · History (before project)</span><span><i style="background:#ffc72c"></i>Okt–Nov 2026 · Project (after)</span><span>45 toko project</span><span>Septiani 15 toko</span><span>Oki 16 toko</span><span>Roga 14 toko</span><span>Data terakhir: November 2026</span><a href="#ikt-november">IKT Nov 2026 final MONTHLY ↓</a>
+      <span><i style="background:#b8b0a2"></i>Jan–Sep 2026 · History (before project)</span><span><i style="background:#ffc72c"></i>Okt–Nov 2026 · Project (after)</span><span>45 toko project</span><span>Septiani 15 toko</span><span>Oki 16 toko</span><span>Roga 14 toko</span><span>Data terakhir: November 2026</span><a href="#progress-pergerakan">Progress Pergerakan Jan–Nov ↓</a><a href="#ikt-november">IKT Nov 2026 final MONTHLY ↓</a>
     </div>
   </header>
 
@@ -186,6 +199,59 @@ a{color:var(--red);font-weight:700}
     </div>
   </div>
 
+
+
+  <div class="card" id="progress-pergerakan" aria-label="Progress Pergerakan Jan sampai Nov 2026">
+    <h2>Progress Pergerakan — Jan–Nov 2026</h2>
+    <p class="sub">Diagram line setiap indikator project OPEX dari bulan ke bulan: <b>Area Project</b> dibandingkan <b>Septiani, Oki, dan Roga</b>. Zona abu = <b>History Jan–Sep 2026 (before project)</b>, zona kuning = <b>Project Okt–Nov 2026 (after)</b>. Ketuk titik pada grafik untuk membaca nilai bulan tersebut; tabel ringkas Jan–Nov ada di bawah grafik. Untuk indikator rupiah total (Net Sales, By. Gaji, Listrik, Mesin Kopi, Total OPEX), garis Area adalah total ketiga AC sehingga berada di atas garis per AC; SPD, rasio, kWh/toko/hari, dan OPEX % Net Sales adalah rata-rata/rasio yang langsung dapat dibandingkan antar-AC dan Area.</p>
+    <div class="metric" id="prog-ind-btns" role="group" aria-label="Pilih indikator progress pergerakan">
+      <button aria-pressed="false" data-ind="spd">SPD</button>
+      <button aria-pressed="false" data-ind="sales">Net Sales</button>
+      <button aria-pressed="false" data-ind="gaji">Pembebanan / By. Gaji</button>
+      <button aria-pressed="true" data-ind="rasio">Rasio Gaji</button>
+      <button aria-pressed="false" data-ind="listrik">Pembebanan Listrik</button>
+      <button aria-pressed="false" data-ind="kwh">kWh/toko/hari</button>
+      <button aria-pressed="false" data-ind="kopi">Mesin Kopi</button>
+      <button aria-pressed="false" data-ind="opex">Total OPEX</button>
+      <button aria-pressed="false" data-ind="opexpct">OPEX % Net Sales</button>
+    </div>
+    <h3 id="prog-ind-title" style="margin-top:16px">Rasio Gaji — Area vs per AC</h3>
+    <p class="sub" id="prog-ind-note"></p>
+    <div class="legend" id="legend-progress"></div>
+    <div id="chart-progress"></div>
+    <p class="readout" id="read-progress"></p>
+    <h3 style="margin-top:22px" id="prog-table-title">Tabel Ringkas Jan–Nov 2026 — Rasio Gaji</h3>
+    <table class="stack-table" id="prog-table">
+      <thead><tr><th>Bulan</th><th>Septiani</th><th>Oki</th><th>Roga</th><th>Area Project</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <h3 style="margin-top:28px">Rasio Gaji per Toko — Dibanding AC dan Area Project</h3>
+    <p class="sub">Pilih AC lalu toko (45 toko project). Garis ungu tebal = toko terpilih, garis putus-putus berwarna = AC toko tersebut, garis Area Project = pembanding area. Tabel di bawahnya adalah pergerakan Jan–Nov toko terpilih: rasio gaji, SPD, Net Sales, dan By. Gaji, lengkap dengan rasio AC dan Area pada bulan yang sama. W925 Tangguk Bongkar aktif mulai Mei 2026, jadi Januari–April ditampilkan &ldquo;-&rdquo;; By. Gaji Mei W925 tidak tercatat sehingga rasio Mei juga &ldquo;-&rdquo; dan garis rasionya mulai Juni.</p>
+    <div class="rekap-btns scope" id="prog-toko-ac" role="group" aria-label="Filter AC untuk pilihan toko">
+      <button aria-pressed="true" data-ac="SEMUA">Semua AC · 45 toko</button>
+      <button aria-pressed="false" data-ac="SEPTIANI">Septiani · 15 toko</button>
+      <button aria-pressed="false" data-ac="OKI">Oki · 16 toko</button>
+      <button aria-pressed="false" data-ac="ROGA">Roga · 14 toko</button>
+    </div>
+    <div class="prog-select">
+      <label>Pilih toko
+        <select id="prog-toko-select" aria-label="Pilih toko untuk rasio gaji per toko"></select>
+      </label>
+    </div>
+    <h3 id="prog-toko-title"></h3>
+    <div class="legend" id="legend-prog-toko"></div>
+    <div id="chart-prog-toko"></div>
+    <p class="readout" id="read-prog-toko"></p>
+    <div class="insight prog-summary" id="prog-toko-summary"></div>
+    <div class="insight" id="prog-toko-change" style="margin-top:10px"></div>
+    <h3 style="margin-top:22px" id="prog-toko-table-title"></h3>
+    <table class="stack-table" id="prog-toko-table">
+      <thead><tr><th>Bulan</th><th>Rasio toko</th><th>Rasio AC</th><th>Rasio Area</th><th>SPD toko</th><th>Net Sales toko</th><th>By. Gaji toko</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="warn"><b>Catatan basis progress:</b> data per toko dari sheet Data_OPEX_Toko_Bulan dan per AC/Area dari OPEX_Gaji_Bulanan, OPEX_Listrik_Bulanan, OPEX_Mesin_Kopi, dan PERGERAKAN_OPEX pada Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx (basis Laba Rugi Santoso REG STORE, 45 toko project, Jan–Apr aktif 44). Rasio gaji = By. Gaji &divide; Net Sales; kWh estimasi biaya &divide; Rp1.699 &divide; toko-hari kalender. Mesin kopi bulan tanpa klaim ditampilkan &ldquo;-&rdquo; di tabel dan garisnya di titik 0 dengan label tidak ada biaya tercatat. MPP/actual tetap snapshot 15 Oktober 2026 saja (280 vs 280) dan tidak dibuat seri bulanan di bagian ini.</div>
+  </div>
 
   <div class="card" id="rekap-opex" aria-label="Rekap OPEX per AC dan per Area">
     <h2>Rekap OPEX per AC dan per Area</h2>
@@ -489,6 +555,7 @@ a{color:var(--red);font-weight:700}
       <li><b>Listrik:</b> kWh estimasi biaya ÷ Rp1.699/kWh, bukan stand meter. Angka Laba Rugi REG STORE dapat berbeda dari IKT (mis. Listrik November Area REG STORE Rp325.214.744 vs IKT Rp323.142.219 karena scope Roga berbeda &mdash; REG STORE W785, IKT W101; Oktober project Rp332.096.933 vs IKT Rp328.631.818).</li>
       <li><b>IKT November 2026 (final MONTHLY):</b> Report IKT Nasional periode 11-2026, format MONTHLY, proses 16-12-2026 09:14:18, WZ01 789 toko, JHK 30. Scope 45 toko (Septiani 15, Oki 16, Roga 14 termasuk W101 tanpa W785 dark store); rekap REG STORE Roga memakai W785 mengganti W101, jadi selisih Roga/Area bukan like-for-like murni. GAP OPEX = Target &minus; Actual, ACV = Target &divide; Actual. Pergerakan Okt &rarr; Nov sebasis IKT scope sama, belum dinormalkan per hari (Okt 31 hari, Nov 30 hari). History Jan&ndash;Sep 2026 tidak diubah.</li>
       <li><b>Mesin kopi:</b> lampiran email Arif Rahman 24 November 2026. “-” = tidak ada biaya tercatat.</li>
+      <li><b>Progress Pergerakan:</b> diagram line Jan–Nov 2026 untuk SPD, Net Sales, By. Gaji, rasio gaji, pembebanan listrik, kWh/toko/hari, mesin kopi, Total OPEX, dan OPEX % Net Sales per AC dan Area Project, plus rasio gaji per toko (45 toko, sheet Data_OPEX_Toko_Bulan) dibanding AC dan Area. Mesin kopi bulan tanpa klaim &ldquo;-&rdquo; di tabel, garis di titik 0 berlabel tidak ada biaya tercatat.</li>
       <li>Data pendukung: <b>Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx</b> (sheet REKAP_OPEX_AC_AREA, PERGERAKAN_OPEX, IKT_Nov_Rekap, IKT_Nov_Toko, OPEX_Gaji_Bulanan, OPEX_Listrik_Bulanan, OPEX_Mesin_Kopi, dan rincian per toko November).</li>
     </ul>
   </div>
@@ -592,7 +659,7 @@ const deltaCls=v=>v>0?"up":v<0?"down":"";
     const scopes=mode==="area"?["AREA PROJECT"]:["SEPTIANI","OKI","ROGA"];
     const series=scopes.map(s=>({label:LABEL[s],color:COLOR[s],
       values:GERAK.monthly.filter(r=>r[0]===s).map(r=>r[2])}));
-    const axis=mode==="area"?v=>"Rp"+num(v/1e9,2)+" M":v=>"Rp"+num(v/1e6,0)+" jt";
+    const axis=v=>"Rp"+num(v/1e9,2)+" M";
     lineChart("chart-gerak","legend-gerak","read-gerak",series,v=>rp(v),axis);
   }
   $$("#gerak-chart-btns button").forEach(b=>b.addEventListener("click",()=>{
@@ -611,11 +678,13 @@ $$(".tabs button").forEach(b=>b.addEventListener("click",()=>{
 }));
 
 /* line chart */
-function lineChart(elId,legendId,readId,series,fmt,axisFmt){
+function lineChart(elId,legendId,readId,series,fmt,axisFmt,opts){
+  opts=opts||{};
   const W=720,H=300,P={l:64,r:14,t:14,b:34};
-  const all=series.flatMap(s=>s.values);
+  const all=series.flatMap(s=>s.values).filter(v=>v!=null&&isFinite(v));
   let min=Math.min(...all),max=Math.max(...all);
   const pad=(max-min)*0.12||1; min-=pad; max+=pad;
+  if(opts.minZero&&min<0)min=0;
   const x=i=>P.l+i*(W-P.l-P.r)/(DATA.months.length-1);
   const y=v=>P.t+(max-v)*(H-P.t-P.b)/(max-min);
   const xSplit=(x(8)+x(9))/2;
@@ -628,14 +697,20 @@ function lineChart(elId,legendId,readId,series,fmt,axisFmt){
        '<text x="'+(P.l-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+axisFmt(v)+'</text>';}
   DATA.months.forEach((m,i)=>{g+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11.5" font-weight="'+(i>=9?"800":"400")+'" fill="'+(i>=9?"#b7791f":"var(--muted)")+'">'+m+'</text>';});
   series.forEach(s=>{
-    const pts=s.values.map((v,i)=>x(i)+","+y(v)).join(" ");
-    g+='<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.label==="Area Project"?3.4:2.2)+'" stroke-linejoin="round"/>';
+    let seg=[];
+    const flush=()=>{ if(seg.length>1){
+      g+='<polyline points="'+seg.join(" ")+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.width||(s.label==="Area Project"?3.4:2.2))+'"'+(s.dash?' stroke-dasharray="'+s.dash+'"':"")+' stroke-linejoin="round" stroke-linecap="round"/>';
+    } seg=[]; };
+    s.values.forEach((v,i)=>{ if(v==null){flush();}else{seg.push(x(i)+","+y(v));} });
+    flush();
     s.values.forEach((v,i)=>{
+      if(v==null)return;
       g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="9" fill="transparent" data-m="'+i+'" style="cursor:pointer"><title>'+s.label+" "+DATA.months[i]+": "+fmt(v)+'</title></circle>'+
          '<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.4" fill="'+s.color+'" pointer-events="none"/>';
     });
-    const lv=s.values[s.values.length-1];
-    g+='<text x="'+(x(DATA.months.length-1)-4)+'" y="'+(y(lv)-9)+'" text-anchor="end" font-size="12" font-weight="800" fill="'+s.color+'">'+fmt(lv)+'</text>';
+    let li=s.values.length-1; while(li>0&&s.values[li]==null)li--;
+    const lv=s.values[li];
+    if(lv!=null) g+='<text x="'+(x(li)-4)+'" y="'+(y(lv)-9)+'" text-anchor="end" font-size="12" font-weight="800" fill="'+s.color+'">'+(opts.endFmt?opts.endFmt(lv):fmt(lv))+'</text>';
   });
   document.getElementById(elId).innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg>';
   document.getElementById(legendId).innerHTML=series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.label+'</span>').join("")+
@@ -643,13 +718,13 @@ function lineChart(elId,legendId,readId,series,fmt,axisFmt){
   const read=document.getElementById(readId);
   document.querySelectorAll("#"+elId+" circle[data-m]").forEach(c=>c.addEventListener("click",()=>{
     const i=+c.dataset.m;
-    read.innerHTML="<b>"+DATA.months[i]+" 2026</b> ("+(i<=8?"History — before project":"Project — after")+") — "+series.map(s=>s.label+" <b>"+fmt(s.values[i])+"</b>").join(" · ");
+    read.innerHTML="<b>"+DATA.months[i]+" 2026</b> ("+(i<=8?"History — before project":"Project — after")+") — "+series.map(s=>s.label+" <b>"+(s.values[i]==null?"-":fmt(s.values[i]))+"</b>").join(" · ");
   }));
 }
 const FMT={
   rasio:{f:v=>pct(v),a:v=>num(v*100,1)+"%" },
   spd:{f:v=>rp(v),a:v=>"Rp"+num(v/1e6,1)+" jt"},
-  beban:{f:v=>rp(v),a:v=>"Rp"+num(v/1e6,0)+" jt"},
+  beban:{f:v=>rp(v),a:v=>Math.abs(v)>=1e9?"Rp"+num(v/1e9,2)+" M":"Rp"+num(v/1e6,0)+" jt"},
   kwh:{f:v=>num(v,2)+" kWh",a:v=>num(v,0)}
 };
 function drawMetric(kind,metric){
@@ -665,6 +740,152 @@ $$(".metric").forEach(box=>{
 });
 drawMetric("gaji","rasio");
 drawMetric("listrik","kwh");
+
+/* ===== Progress Pergerakan Jan–Nov 2026 =====
+   Per AC/Area: DATA.gaji, DATA.listrik, DATA.kopi, GERAK.monthly.
+   Per toko: sheet Data_OPEX_Toko_Bulan, Data-Dashboard-Monitoring-OPEX-NetProfit-2026.xlsx.
+   [kode,nama,ac,spd[11],sales[11],gaji[11],rasio[11]]; null = "-" (toko belum aktif). */
+const TOKO_PROG=[{"kode":"W023","nama":"GARUDA RAYA","ac":"OKI","spd":[7891873,8244131,9926621,7857170,8568238,8169814,8030313,7984633,7508877,8003606,7410870],"sales":[244648051,230835679,307725263,235715112,265615381,245094406,248939703,247523622,225266324,248111783,222326093],"gaji":[18175069,27389017,25989592,25999592,25999592,25999592,25888277,25255000,25593000,20791000,20791000],"rasio":[0.074291,0.118652,0.084457,0.110301,0.097884,0.10608,0.103994,0.102031,0.113612,0.083797,0.093516]},{"kode":"W073","nama":"M. YAKUB LUBIS 2","ac":"OKI","spd":[11432406,12264075,13057249,11093300,10894509,10818606,10360084,10322912,10133436,10465401,9628182],"sales":[354404586,343394089,404774720,332798985,337729787,324558167,321162610,320010274,304003067,324427442,288845453],"gaji":[22660870,26055595,24877348,24897348,24897348,24897348,24897348,21109348,21089348,21089348,21089348],"rasio":[0.063941,0.075877,0.06146,0.074812,0.07372,0.076712,0.077523,0.065965,0.069372,0.065005,0.073013]},{"kode":"W200","nama":"METEOROLOGI","ac":"OKI","spd":[6923995,7990671,8749295,7768627,7975925,7431038,6849545,7828811,7538267,7753175,7352014],"sales":[214643855,223738784,271228138,233058818,247253661,222931134,212335880,242693140,226148020,240348437,220560427],"gaji":[25100000,24797195,23102000,24176903,23382000,23382000,23382000,23382000,23385065,23387000,23387000],"rasio":[0.116938,0.110831,0.085176,0.103737,0.094567,0.104884,0.110118,0.096344,0.103406,0.097305,0.106034]},{"kode":"W247","nama":"LAU DENDANG","ac":"OKI","spd":[9158160,10375397,10557448,8701603,8828380,8139770,8004955,8430949,8394400,8207627,8050456],"sales":[283902968,290511126,327280899,261048099,273679767,244193109,248153610,261359416,251831995,254436423,241513692],"gaji":[23299828,24559684,24703459,24775423,24775423,24775423,23543623,26513455,21424553,21428423,21177262],"rasio":[0.08207,0.08454,0.075481,0.094908,0.090527,0.101458,0.094875,0.101444,0.085075,0.084219,0.087686]},{"kode":"W313","nama":"GARUDA RAYA 2","ac":"OKI","spd":[9265715,9980343,11640822,9514323,9778718,9056552,8894494,8141168,7806093,8266484,7550601],"sales":[287237156,279449615,360865481,285429676,303140245,271696561,275729314,252376220,234182778,256261014,226518022],"gaji":[23104442,27162178,25988850,25998850,25276160,22119494,22142827,22159494,22165623,18311143,21957595],"rasio":[0.080437,0.097199,0.072018,0.091087,0.083381,0.081412,0.080306,0.087803,0.094651,0.071455,0.096935]},{"kode":"W383","nama":"SIMPANG SOSRO","ac":"OKI","spd":[7948845,8541164,10546060,8555047,9006319,8570371,8219969,8040196,8002472,8340742,8068897],"sales":[246414204,239152578,326927850,256651409,279195895,257111134,254819024,249246079,240074162,258563012,242066911],"gaji":[24414000,28758776,26136679,27757393,26954000,22830000,23110000,23114194,19379032,23120000,23120000],"rasio":[0.099077,0.120253,0.079946,0.108152,0.096542,0.088794,0.090692,0.092736,0.080721,0.089417,0.095511]},{"kode":"W418","nama":"PENDIDIKAN","ac":"OKI","spd":[12131933,13131774,14866392,11891011,12288200,11915881,10977665,10729792,10307958,11227241,10503246],"sales":[376089924,367689660,460858167,356730318,380934206,357476437,340307620,332623556,309238745,348044481,315097383],"gaji":[23321883,26701371,25231779,25467529,25589078,24003949,24579278,24003949,25462530,25851945,25125949],"rasio":[0.062011,0.072619,0.05475,0.071392,0.067175,0.067148,0.072227,0.072166,0.082339,0.074278,0.07974]},{"kode":"W470","nama":"GARUDA MANDALA","ac":"OKI","spd":[7729320,8358612,9479933,7131941,7815110,7988184,7689907,7472036,7287534,7695685,7526962],"sales":[239608909,234041134,293877936,213958226,242268412,239645522,238387110,231633105,218626026,238566246,225808857],"gaji":[20358198,22747427,21666562,21666562,21666562,21777207,21812642,21822642,21822642,21822642,21825545],"rasio":[0.084964,0.097194,0.073726,0.101265,0.089432,0.090873,0.091501,0.094212,0.099817,0.091474,0.096655]},{"kode":"W472","nama":"KAPTEN SIHOMBING","ac":"OKI","spd":[12799355,13224106,13543704,13422164,13278354,12401975,11346431,11814435,14377052,13755614,12346557],"sales":[396779992,370274962,419854819,402664932,411628974,372059238,351739375,366247496,431311570,426424037,370396720],"gaji":[27725169,30616840,28903007,29853936,30929702,29169791,29534436,33419133,29779713,29779713,29779713],"rasio":[0.069875,0.082687,0.06884,0.074141,0.07514,0.078401,0.083967,0.091247,0.069045,0.069836,0.0804]},{"kode":"W503","nama":"PERHUBUNGAN RAYA","ac":"OKI","spd":[8092689,8338161,8856357,7392117,7290353,6764561,6627997,6779965,6591086,7011090,6913525],"sales":[250873353,233468510,274547076,221763512,226000942,202936841,205467895,210178910,197732595,217343795,207405746],"gaji":[20031339,22899122,21028263,20316871,20185484,20578920,21147000,21147000,21147000,24671528,21196580],"rasio":[0.079846,0.098082,0.076593,0.091615,0.089316,0.101406,0.102921,0.100614,0.106947,0.113514,0.102199]},{"kode":"W562","nama":"BANDAR SETIA","ac":"OKI","spd":[14018561,15979732,17327797,14737134,15406769,14355032,13876591,13906708,14562771,15092241,14684993],"sales":[434575386,447432485,537161694,442114020,477609848,430650972,430174331,431107933,436883121,467859473,440549780],"gaji":[26984175,30800394,29179835,29179835,29179835,28902835,35102301,31179158,32935900,32937835,32937835],"rasio":[0.062093,0.068838,0.054322,0.066001,0.061096,0.067114,0.0816,0.072323,0.075388,0.070401,0.074765]},{"kode":"W709","nama":"TERUSAN","ac":"OKI","spd":[11424207,12868795,14284416,11080259,12230359,11558919,10596157,10488031,10571878,11121693,10661488],"sales":[354150408,360326266,442816905,332407774,379141131,346767559,328480853,325128961,317156325,344772492,319844652],"gaji":[24215731,27178347,25919176,25919176,25919176,25919176,30516176,30516176,30526176,22070488,22096294],"rasio":[0.068377,0.075427,0.058532,0.077974,0.068363,0.074745,0.092901,0.093859,0.09625,0.064015,0.069084]},{"kode":"W804","nama":"MEDAN TEMBUNG","ac":"OKI","spd":[8211985,8491098,9993698,8503583,8819296,8507285,8263969,8601204,7928463,8468219,7863706],"sales":[254571536,237750735,309804635,255107492,273398174,255218559,256183030,266637330,237853881,262514775,235911181],"gaji":[24874000,29609872,26635679,27521000,27531000,25070194,26828000,26135710,27261000,27261000,27261000],"rasio":[0.097709,0.124542,0.085976,0.10788,0.100699,0.09823,0.104722,0.09802,0.114612,0.103846,0.115556]},{"kode":"W842","nama":"SAMPALI","ac":"OKI","spd":[6133694,6842590,7104269,6611972,7440764,6674479,6780367,7229416,7746031,8105536,7755893],"sales":[190144526,191592519,220232348,198359165,230663697,200234361,210191389,224111894,232380942,251271612,232676794],"gaji":[19771573,22219241,25318855,25400819,21953884,19779618,21177737,21407973,21407973,21407973,20948695],"rasio":[0.103982,0.115971,0.114964,0.128055,0.095177,0.098782,0.100755,0.095524,0.092124,0.085199,0.090033]},{"kode":"W882","nama":"GAMA CITY","ac":"OKI","spd":[10738440,11338860,10863149,11317201,11332043,10368610,10148901,11001973,10894852,11678299,11591092],"sales":[332891644,317488088,336757633,339516024,351293348,311058313,314615924,341061150,326845563,362027273,347732750],"gaji":[27208498,30725326,25502092,25512092,25512092,25127447,25492092,25492092,29280092,29636092,29020004],"rasio":[0.081734,0.096776,0.075728,0.075143,0.072623,0.080781,0.081026,0.074743,0.089584,0.081861,0.083455]},{"kode":"W925","nama":"TANGGUK BONGKAR","ac":"OKI","spd":[null,null,null,null,12496207,7709337,8435566,8516807,8663298,9209267,8589636],"sales":[null,null,null,null,124962071,231280098,261502560,264021008,259898944,285487292,257689076],"gaji":[null,null,null,null,null,27511000,19154400,27481000,27903161,27506000,27518903],"rasio":[null,null,null,null,null,0.118951,0.073247,0.104086,0.107362,0.096348,0.106791]},{"kode":"W028","nama":"IBRAHIM UMAR","ac":"ROGA","spd":[7795720,9061238,9829119,8536035,8866389,8408855,7746580,7936839,7901353,7985114,6965323],"sales":[241667324,253714675,304702687,256081063,274858061,252265664,240143981,246042005,237040576,247538522,208959700],"gaji":[24888304,29371052,24576714,19614032,23367000,23377000,23377000,23377000,23377000,23377000,23377000],"rasio":[0.102986,0.115764,0.080658,0.076593,0.085015,0.092668,0.097346,0.095012,0.09862,0.094438,0.111873]},{"kode":"W046","nama":"SUTRISNO","ac":"ROGA","spd":[7059279,7539924,8575813,7575106,7614704,7411095,7310325,7070419,6798002,7463380,7262685],"sales":[218837662,211117872,265850204,227253166,236055826,222332856,226620085,219182999,203940065,231364775,217880547],"gaji":[24938371,29401450,23397000,21374419,23377000,23377000,23377000,23377000,23377000,23387000,25670484],"rasio":[0.113958,0.139266,0.088008,0.094056,0.099032,0.105144,0.103155,0.106655,0.114627,0.101083,0.117819]},{"kode":"W078","nama":"HM YAMIN","ac":"ROGA","spd":[11011391,11827237,13107330,11471060,11630969,10301967,10194361,10768696,10791050,10870532,10336505],"sales":[341353128,331162625,406327220,344131808,360560034,309059023,316025198,333829574,323731514,336986482,310095142],"gaji":[20401205,35173946,32834000,32834000,32468268,39123903,35125533,36645000,36645000,40027400,29581129],"rasio":[0.059766,0.106214,0.080807,0.095411,0.09005,0.12659,0.111148,0.109772,0.113196,0.11878,0.095394]},{"kode":"W087","nama":"PELAJAR","ac":"ROGA","spd":[11659798,12126375,13766419,12781504,12475053,12461497,12116623,11896168,12046267,12834793,11687478],"sales":[361453729,339538489,426758977,383445135,386726648,373844905,375615328,368781205,361388006,397878586,350624353],"gaji":[28622832,33894396,32137714,31688000,31688000,31698000,35846000,35847000,35857000,35869667,31718000],"rasio":[0.079188,0.099825,0.075306,0.08264,0.081939,0.084789,0.095433,0.097204,0.09922,0.090152,0.090461]},{"kode":"W134","nama":"WAHIDIN","ac":"ROGA","spd":[8108736,9540600,11473115,10857274,10878934,10195913,10653556,10997634,10986820,13121075,11217082],"sales":[251370810,267136808,355666575,325718235,337246941,305877380,330260230,340926660,329604592,406753315,336512475],"gaji":[31334064,30392872,24427000,27239000,23090000,30910191,28081400,29271129,35988968,31811000,31811000],"rasio":[0.124653,0.113773,0.068679,0.083627,0.068466,0.101054,0.085028,0.085858,0.109188,0.078207,0.094531]},{"kode":"W181","nama":"MANDALA BY PASS","ac":"ROGA","spd":[7889776,8811785,10032274,8606796,9240019,8493311,7876248,7408534,7621969,8219330,7879737],"sales":[244583064,246729974,311000501,258203887,286440575,254799326,244163702,229664559,228659061,254799231,236392099],"gaji":[21147314,25207074,23372000,23530065,23652000,23632000,23632000,23636032,23653129,23667000,23667000],"rasio":[0.086463,0.102165,0.075151,0.09113,0.082572,0.092747,0.096788,0.102915,0.103443,0.092885,0.100118]},{"kode":"W185","nama":"AR HAKIM 2","ac":"ROGA","spd":[9204192,9377299,11442637,9694849,10023413,8958139,9090199,8802619,9203422,9001061,8478363],"sales":[285329954,262564361,354721736,290845466,310725811,268744156,281796177,272881193,276102652,279032903,254350885],"gaji":[24915141,29503571,27506000,27516000,27536000,27536000,27536000,27544064,23395065,23397000,23397000],"rasio":[0.08732,0.112367,0.077542,0.094607,0.088618,0.102462,0.097716,0.100938,0.084733,0.08385,0.091987]},{"kode":"W202","nama":"DENAI","ac":"ROGA","spd":[8643799,8893122,10512669,8054233,8594254,8477547,8021467,8016996,7591824,7914467,7438448],"sales":[267957756,249007414,325892740,241626976,266421863,254326420,248665484,248526878,227754718,245348482,223153447],"gaji":[28379000,28982485,23120000,23120000,23387000,23397000,23613000,23667000,19503000,23232600,23647000],"rasio":[0.105908,0.116392,0.070944,0.095685,0.087782,0.091996,0.094959,0.095229,0.085632,0.094692,0.105967]},{"kode":"W261","nama":"CEMARA HIJAU","ac":"ROGA","spd":[13074857,14831080,14191371,13527843,13088208,12703466,12957881,13233366,12839177,13522222,13737302],"sales":[405320571,415270241,439932489,405835303,405734444,381103995,401694304,410234350,385175314,419188869,412119075],"gaji":[32306530,40452322,38142736,38142736,38265003,38147736,36764136,41181446,37794221,37660336,32597736],"rasio":[0.079706,0.097412,0.086701,0.093986,0.09431,0.100098,0.091523,0.100385,0.098122,0.089841,0.079098]},{"kode":"W343","nama":"HM JONI RAYA","ac":"ROGA","spd":[9725935,7773368,8814845,8592513,8787669,7767115,7704797,7997988,7779128,7850810,7013910],"sales":[301503995,217654300,273260181,257775395,272417742,233013448,238848707,247937634,233373833,243375113,210417301],"gaji":[26507713,40429356,36579129,37245000,36948733,37225000,33085000,33086000,33086000,33091333,33490259],"rasio":[0.087918,0.18575,0.133862,0.144486,0.135633,0.159755,0.138519,0.133445,0.141773,0.135968,0.159161]},{"kode":"W559","nama":"H.M YAMIN MEDAN","ac":"ROGA","spd":[7233975,8046815,8927466,8117467,8350339,7615078,7306358,6536452,6840052,6972870,6656592],"sales":[224253212,225310827,276751451,243524000,258860512,228452334,226497083,202630023,205201558,216158983,199697773],"gaji":[21172443,24967429,23372000,23372000,23392000,23402000,23402000,23406032,23407000,23407000,23417000],"rasio":[0.094413,0.110813,0.084451,0.095974,0.090365,0.102437,0.103321,0.115511,0.114068,0.108286,0.117262]},{"kode":"W667","nama":"JL RELA","ac":"ROGA","spd":[6944303,9694193,9057042,9328955,9621822,8422295,7247783,9620484,9945170,9910815,9773904],"sales":[215273394,271437412,280768305,279868646,298276472,252668844,224681267,298235013,298355086,307235279,293217119],"gaji":[23942103,35485472,32864000,32864000,27308443,27491000,26925800,26463548,30206516,27934000,27934000],"rasio":[0.111217,0.130732,0.11705,0.117427,0.091554,0.108802,0.11984,0.088734,0.101244,0.090921,0.095267]},{"kode":"W785","nama":"DS BROMO MEDAN","ac":"ROGA","spd":[24142962,26271738,27504310,26993080,28104696,27447297,28263007,38282019,40463281,44846336,46264171],"sales":[603574040,735608662,852633620,809792391,871245571,823418922,876153221,1186742592,1213898430,1390236431,1387925127],"gaji":[58554889,72584049,67089000,63700162,80683600,81234549,82567133,82427000,82025968,93741267,98849323],"rasio":[0.097014,0.098672,0.078684,0.078662,0.092607,0.098655,0.094238,0.069457,0.067572,0.067428,0.071221]},{"kode":"W818","nama":"AKSARA PANCING","ac":"ROGA","spd":[7015662,7420360,7681958,7665173,7073903,7077158,7413652,7414938,7407136,7709690,7044054],"sales":[217485526,207770087,238140698,229955184,219291002,212314740,229823210,229863079,222214069,239000395,211321620],"gaji":[23758135,30301349,27546000,28080225,27068000,27249580,27501000,26030548,30579129,27521000,25763194],"rasio":[0.10924,0.145841,0.115671,0.122112,0.123434,0.128345,0.119662,0.113244,0.137611,0.11515,0.121915]},{"kode":"W015","nama":"MEDAN BATANG KUIS","ac":"SEPTIANI","spd":[14996444,16496697,18170425,15473171,16236017,14554643,15049598,15022538,15264077,16430145,15488630],"sales":[464889754,461907510,563283179,464195142,503316540,436639288,466537530,465698674,457922305,509334508,464658915],"gaji":[27307072,35152450,33347095,33545295,33545295,33285295,33558628,33372095,32684605,32209872,32669605],"rasio":[0.058739,0.076103,0.059201,0.072266,0.066649,0.076231,0.071931,0.07166,0.071376,0.063239,0.070309]},{"kode":"W042","nama":"UTAMA BATANG KUIS","ac":"SEPTIANI","spd":[16515443,17082853,19105362,16799230,18444551,15961118,15313998,16130144,15571779,15095140,15943076],"sales":[511978742,478319874,592266217,503976896,571781067,478833527,474733925,500034449,467153381,467949344,478292278],"gaji":[30919038,35201803,33413161,33413161,33398161,37574161,33092044,35180214,29173473,32941473,32944376],"rasio":[0.060391,0.073595,0.056416,0.066299,0.058411,0.07847,0.069707,0.070356,0.062449,0.070395,0.068879]},{"kode":"W049","nama":"BERINGIN PASAR VII","ac":"SEPTIANI","spd":[9027524,9749139,11731840,9740154,9631213,9640478,9321648,8863502,8971109,8782584,8801245],"sales":[279853254,272975882,363687051,292204624,298567601,289214330,288971077,274768560,269133283,272260118,264037350],"gaji":[19560772,21889898,19112277,20996277,25204277,21234471,21102610,21104277,20984277,21055744,21011277],"rasio":[0.069897,0.08019,0.052551,0.071855,0.084417,0.073421,0.073027,0.076807,0.07797,0.077337,0.079577]},{"kode":"W051","nama":"M. YAKUB LUBIS","ac":"SEPTIANI","spd":[8404697,9215871,10234510,8140214,8395763,7869167,7872048,7339569,7517963,7834936,6695517],"sales":[260545598,258044398,317269824,244206420,260268652,236075024,244033488,227526640,225538881,242883012,200865508],"gaji":[20088677,23158125,21763562,21763562,21508562,21508562,21503562,21503562,23592950,21538562,21548562],"rasio":[0.077102,0.089745,0.068596,0.08912,0.08264,0.091109,0.088117,0.09451,0.104607,0.088679,0.107279]},{"kode":"W080","nama":"BESAR TEMBUNG 3","ac":"SEPTIANI","spd":[10327346,11097205,12978340,11170138,11220847,10390543,9757395,10051961,10140387,10614221,10351951],"sales":[320147737,310721753,402328554,335104131,347846256,311716304,302479232,311610776,304211606,329040841,310558527],"gaji":[23239577,26260830,25143429,27237494,24035696,25168429,25168429,25168429,18298429,22066429,21635429],"rasio":[0.07259,0.084516,0.062495,0.081281,0.069099,0.080741,0.083207,0.080769,0.06015,0.067063,0.069666]},{"kode":"W165","nama":"SEI ROTAN","ac":"SEPTIANI","spd":[9046175,10039625,12008804,9218439,9642165,8728176,8848499,9402145,9071655,9980836,8943985],"sales":[280431420,281109503,372272920,276553172,298907130,261845268,274303481,291466498,272149641,309405912,268319554],"gaji":[19350062,21799590,20781000,20791000,20801000,20811000,20811000,20815032,20816000,20826000,21073903],"rasio":[0.069001,0.077548,0.055822,0.075179,0.06959,0.079478,0.075869,0.071415,0.076487,0.06731,0.07854]},{"kode":"W401","nama":"BUSTAMAM","ac":"SEPTIANI","spd":[13552859,14492538,16578987,13213190,13650843,13259735,12872889,13189443,13072923,13207422,12858458],"sales":[420138621,405791062,513948599,396395706,423176119,397792054,399059546,408872742,392187676,409430082,385753751],"gaji":[27282730,30614917,29122390,29132390,29132390,29132390,29376256,29116422,29117390,29117390,29127390],"rasio":[0.064937,0.075445,0.056664,0.073493,0.068842,0.073235,0.073614,0.071211,0.074244,0.071117,0.075508]},{"kode":"W432","nama":"SIDOMULYO","ac":"SEPTIANI","spd":[9034355,10066698,12447224,9197714,9963746,9422501,9338495,9074970,8744187,9697443,8828077],"sales":[280064996,281867550,385863937,275931406,308876115,282675025,289493331,281324055,262325618,300620728,264842306],"gaji":[19196908,21951867,20806000,21288161,21036000,21036000,21036000,21036000,17258000,21026000,21036000],"rasio":[0.068544,0.07788,0.053921,0.07715,0.068105,0.074418,0.072665,0.074775,0.065788,0.069942,0.079428]},{"kode":"W480","nama":"BT KUIS TANJUNG SARI","ac":"SEPTIANI","spd":[11777699,12098632,14848487,11291658,11642691,11166500,10912559,11063131,10394927,10079717,9597853],"sales":[365108655,338761707,460303092,338749731,360923436,334994999,338289333,342957072,311847799,312471225,287935582],"gaji":[23189772,27442904,31229197,25089854,25089854,25089854,25089854,25089854,21301854,21301854,21301854],"rasio":[0.063515,0.081009,0.067845,0.074066,0.069516,0.074896,0.074167,0.073157,0.068308,0.068172,0.073981]},{"kode":"W561","nama":"DESA KOLAM","ac":"SEPTIANI","spd":[15473451,16399035,18727697,16002572,17319720,15433444,14352140,14896793,14961206,15321591,15264866],"sales":[479676993,459172985,580558609,480077150,536911329,463003319,444916348,461800576,448836183,474969327,457945990],"gaji":[30724068,36898045,32446861,32691539,36489539,36489539,36484539,30974862,32692095,33092095,33008095],"rasio":[0.064052,0.080358,0.055889,0.068096,0.067962,0.078811,0.082003,0.067074,0.072837,0.069672,0.072079]},{"kode":"W597","nama":"PUSAKA PSR XI","ac":"SEPTIANI","spd":[10173407,10478270,13040035,10385711,10708937,10681291,10619511,10501181,10407596,10551827,9740389],"sales":[315375628,293391559,404241076,311571334,331977042,320438723,329204827,325536621,312227889,327106643,292211659],"gaji":[26261538,26416560,24966545,24966545,21062645,24100706,24931545,24941545,24815934,24818601,24830934],"rasio":[0.083271,0.090039,0.061762,0.080131,0.063446,0.075212,0.075733,0.076617,0.07948,0.075873,0.084976]},{"kode":"W705","nama":"RUMBIA","ac":"SEPTIANI","spd":[11884303,12719003,15357360,12085570,12989538,12414175,12256526,11671476,11678864,12360512,11691375],"sales":[368413388,356132090,476078148,362567090,402675675,372425252,379952297,361815749,350365935,383175857,350741240],"gaji":[23701649,26651488,22911870,25104082,25072201,25072201,25075534,25087201,24124814,25097201,25107201],"rasio":[0.064334,0.074836,0.048126,0.06924,0.062264,0.067321,0.065997,0.069337,0.068856,0.065498,0.071583]},{"kode":"W713","nama":"SIMPANG JERMAL","ac":"SEPTIANI","spd":[20138672,21204649,24192627,20590313,21981260,20252339,19851855,19314919,19123970,19667489,19137897],"sales":[624298845,593730159,749971450,617709387,681419045,607570158,615407498,598762482,573719093,609692158,574136906],"gaji":[36282053,42577691,40013000,40013000,37225067,40273000,41378067,44417000,40013000,40025667,39344613],"rasio":[0.058116,0.071712,0.053353,0.064776,0.054629,0.066285,0.067237,0.074181,0.069743,0.065649,0.068528]},{"kode":"W802","nama":"TEMBUNG PASAR IX","ac":"SEPTIANI","spd":[7445324,8452048,9402037,7283434,8528588,7758735,7233281,7296133,7246041,7518059,7839945],"sales":[230805041,236657331,291463142,218503007,264386234,232762045,224231720,226180117,217381244,233059822,235198349],"gaji":[19598340,22735919,23190000,25074000,25084000,21296000,21307666,21311000,21321000,21321000,20801000],"rasio":[0.084913,0.096071,0.079564,0.114754,0.094876,0.091493,0.095025,0.094221,0.098081,0.091483,0.08844]},{"kode":"W853","nama":"PANCASILA","ac":"SEPTIANI","spd":[8766140,10408290,12479744,10590070,11071934,10520619,10262911,10304450,10394824,10785863,10289712],"sales":[271750355,291432133,386872052,317702093,343229943,315618559,318150235,319437946,311844708,334361738,308691345],"gaji":[19575460,22508734,21290000,21290000,21681526,19124010,21699859,22872759,21899726,21899726,21899726],"rasio":[0.072035,0.077235,0.055031,0.067012,0.063169,0.060592,0.068206,0.071603,0.070226,0.065497,0.070944]}];
+(function(){
+  const kopiMap={"SEPTIANI":"SEPTIANI","OKI YUDISTIA":"OKI","ROGA EXAUDI SEMBIRING":"ROGA","TOTAL":"AREA PROJECT"};
+  const kopiSeries={SEPTIANI:Array(11).fill(0),OKI:Array(11).fill(0),ROGA:Array(11).fill(0),"AREA PROJECT":Array(11).fill(0)};
+  DATA.kopi.forEach(r=>{ const s=kopiMap[r.ac]||kopiMap[r.kode]; if(!s)return;
+    r.bulan.forEach((v,i)=>{ if(typeof v==="number")kopiSeries[s][i]+=v; }); });
+  const gerakVals=(s,idx)=>GERAK.monthly.filter(r=>r[0]===s).map(r=>r[idx]);
+  const IND=[
+    {id:"spd",label:"SPD",get:s=>DATA.gaji[s].spd,fmt:v=>rp(v)+"/hari",axis:v=>"Rp"+num(v/1e6,1)+" jt",
+     note:"SPD rata-rata tertimbang per toko-hari (Rp/hari). Garis Area adalah rata-rata 45 toko project (Jan–Apr 44 toko aktif)."},
+    {id:"sales",label:"Net Sales",get:s=>DATA.gaji[s].sales,fmt:v=>rp(v),axis:v=>"Rp"+num(v/1e9,1)+" M",
+     note:"Net Sales total per bulan. Garis Area Project adalah total Septiani + Oki + Roga."},
+    {id:"gaji",label:"Pembebanan / By. Gaji",get:s=>DATA.gaji[s].beban,fmt:v=>rp(v),axis:v=>"Rp"+num(v/1e9,2)+" M",
+     note:"Pembebanan gaji (By. Gaji Laba Rugi) total per bulan, bukan Labour IKT. Garis Area Project adalah total ketiga AC."},
+    {id:"rasio",label:"Rasio Gaji",get:s=>DATA.gaji[s].rasio,fmt:v=>pct(v),axis:v=>num(v*100,1)+"%",
+     note:"Rasio gaji = By. Gaji ÷ Net Sales. November Area 8,56%, naik dari Oktober 8,04%; per AC November Roga 9,37%, Oki 8,86%, Septiani 7,53%."},
+    {id:"listrik",label:"Pembebanan Listrik",get:s=>DATA.listrik[s].beban,fmt:v=>rp(v),axis:v=>"Rp"+num(v/1e6,0)+" jt",
+     note:"Pembebanan listrik total per bulan basis REG STORE. Garis Area Project adalah total ketiga AC; Oktober 31 hari, November 30 hari."},
+    {id:"kwh",label:"kWh/toko/hari",get:s=>DATA.listrik[s].kwh,fmt:v=>num(v,2)+" kWh",axis:v=>num(v,0),
+     note:"Penggunaan kWh per toko per hari, estimasi pembebanan listrik ÷ tarif Rp1.699/kWh ÷ toko-hari kalender, bukan stand meter."},
+    {id:"kopi",label:"Mesin Kopi",get:s=>kopiSeries[s],fmt:v=>v?rp(v):"- (tidak ada biaya tercatat)",
+     axis:v=>"Rp"+num(v/1e6,1)+" jt",endFmt:v=>v?rp(v):"-",minZero:true,tableFmt:v=>v?rp(v):"-",
+     note:"Biaya perbaikan mesin kopi per bulan (klaim 4 toko: W713 Septiani, W882 dan W925 Oki, W261 Roga). Bulan tanpa klaim ditampilkan “-” di tabel dan garisnya di titik 0 — tidak ada biaya tercatat, bukan biaya Rp0 yang terkonfirmasi. Sep–Nov tidak ada klaim."},
+    {id:"opex",label:"Total OPEX",get:s=>gerakVals(s,2),fmt:v=>rp(v),axis:v=>"Rp"+num(v/1e9,1)+" M",
+     note:"Total OPEX Actual per bulan basis REG STORE. Garis Area Project adalah total ketiga AC; November Area Rp3.194.819.520."},
+    {id:"opexpct",label:"OPEX % Net Sales",get:s=>gerakVals(s,3),fmt:v=>pct(v),axis:v=>num(v*100,0)+"%",
+     note:"Total OPEX ÷ Net Sales per bulan. November Area 22,20%, naik dari Oktober 19,53% karena OPEX naik sementara Net Sales turun."}
+  ];
+  function renderInd(id){
+    const ind=IND.find(x=>x.id===id);
+    const series=SCOPES.map(s=>({label:LABEL[s],color:COLOR[s],values:ind.get(s),
+      width:s==="AREA PROJECT"?3.4:2.2}));
+    $("#prog-ind-title").textContent=ind.label+" — Area vs per AC";
+    $("#prog-ind-note").textContent=ind.note;
+    lineChart("chart-progress","legend-progress","read-progress",series,ind.fmt,ind.axis,
+      {minZero:!!ind.minZero,endFmt:ind.endFmt});
+    $("#read-progress").innerHTML="<b>Nov 2026</b> (Project — after) — "+
+      series.map(s=>s.label+" <b>"+ind.fmt(s.values[10])+"</b>").join(" · ")+
+      ". Ketuk titik lain untuk membaca bulan tersebut.";
+    $("#prog-table-title").textContent="Tabel Ringkas Jan–Nov 2026 — "+ind.label;
+    const tf=ind.tableFmt||ind.fmt;
+    document.querySelector("#prog-table tbody").innerHTML=DATA.months.map((m,i)=>{
+      const phase=i===0?'<tr class="phase-row"><td colspan="5">History — Before Project · Jan–Sep 2026</td></tr>'
+        :i===9?'<tr class="phase-row proj"><td colspan="5">Project — After · Okt–Nov 2026</td></tr>':"";
+      const cls=((i===10?"hl ":"")+(i>=9?"proj-row":"")).trim();
+      return phase+'<tr'+(cls?' class="'+cls+'"':"")+'>'+
+        '<td class="scope-cell">'+m+' 2026</td>'+
+        SCOPES.map(s=>'<td class="num" data-label="'+LABEL[s]+'">'+tf(ind.get(s)[i])+"</td>").join("")+"</tr>";
+    }).join("");
+  }
+  $$("#prog-ind-btns button").forEach(b=>b.addEventListener("click",()=>{
+    $$("#prog-ind-btns button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    renderInd(b.dataset.ind);
+  }));
+  renderInd("rasio");
+
+  /* --- rasio gaji per toko --- */
+  const sel=$("#prog-toko-select");
+  let acFilter="SEMUA", selected="W343";
+  const tokoOf=k=>TOKO_PROG.find(t=>t.kode===k);
+  function fillSelect(){
+    const rows=TOKO_PROG.filter(t=>acFilter==="SEMUA"||t.ac===acFilter)
+      .slice().sort((a,b)=>a.kode.localeCompare(b.kode));
+    sel.innerHTML=rows.map(t=>'<option value="'+t.kode+'">'+t.kode+" · "+t.nama+
+      " · "+LABEL[t.ac]+" · Nov "+pct(t.rasio[10])+"</option>").join("");
+    if(!rows.some(t=>t.kode===selected))
+      selected=rows.slice().sort((a,b)=>b.rasio[10]-a.rasio[10])[0].kode;
+    sel.value=selected;
+  }
+  function aggToko(t,idx){
+    const ii=idx.filter(i=>t.sales[i]!=null&&t.gaji[i]!=null);
+    const sales=ii.reduce((a,i)=>a+t.sales[i],0), gaji=ii.reduce((a,i)=>a+t.gaji[i],0);
+    const hari=ii.reduce((a,i)=>a+[31,28,31,30,31,30,31,31,30,31,30][i],0);
+    return {bulan:ii.length,rasio:sales?gaji/sales:null,spd:hari?sales/hari:null,
+      salesBln:ii.length?sales/ii.length:null,gajiBln:ii.length?gaji/ii.length:null};
+  }
+  const poin=v=>(v>0?"+":"")+num(v*100,2)+" poin";
+  const poinCls=v=>v<0?"down":v>0?"up":"";
+  function renderToko(){
+    const t=tokoOf(selected), ac=t.ac;
+    $("#prog-toko-title").textContent="Rasio Gaji "+t.kode+" · "+t.nama+" vs AC "+LABEL[ac]+" vs Area Project";
+    const series=[
+      {label:t.kode+" "+t.nama,color:"#6c4ab6",values:t.rasio,width:3.6},
+      {label:LABEL[ac]+" (AC)",color:COLOR[ac],values:DATA.gaji[ac].rasio,width:2.4,dash:"7 4"},
+      {label:"Area Project",color:COLOR["AREA PROJECT"],values:DATA.gaji["AREA PROJECT"].rasio,width:2.6}
+    ];
+    lineChart("chart-prog-toko","legend-prog-toko","read-prog-toko",series,v=>pct(v),v=>num(v*100,1)+"%");
+    $("#read-prog-toko").innerHTML="<b>Nov 2026</b> (Project — after) — "+t.kode+" <b>"+pct(t.rasio[10])+
+      "</b> · AC "+LABEL[ac]+" <b>"+pct(DATA.gaji[ac].rasio[10])+"</b> · Area Project <b>"+
+      pct(DATA.gaji["AREA PROJECT"].rasio[10])+"</b>. Ketuk titik lain untuk membaca bulan tersebut.";
+    const h=aggToko(t,[0,1,2,3,4,5,6,7,8]), a=aggToko(t,[9,10]);
+    const dHA=a.rasio-h.rasio, dON=t.rasio[10]-t.rasio[9];
+    const histLabel=t.kode==="W925"?"History Jun–Sep (By. Gaji Mei tidak tercatat)":h.bulan<9?"History ("+DATA.months[9-h.bulan]+"–Sep, toko aktif mulai "+DATA.months[9-h.bulan]+")":"History Jan–Sep";
+    $("#prog-toko-summary").innerHTML=
+      "<div><b>Rasio Nov 2026: "+pct(t.rasio[10])+"</b>SPD "+rp(t.spd[10])+"/hari · Net Sales "+rp(t.sales[10])+
+        " · By. Gaji "+rp(t.gaji[10])+". AC "+LABEL[ac]+" "+pct(DATA.gaji[ac].rasio[10])+
+        ", Area "+pct(DATA.gaji["AREA PROJECT"].rasio[10])+".</div>"+
+      "<div><b>"+histLabel+": "+pct(h.rasio)+"</b>Total By. Gaji ÷ total Net Sales "+h.bulan+
+        " bulan. SPD rata-rata "+rp(h.spd)+"/hari, By. Gaji rata-rata "+rp(h.gajiBln)+"/bulan.</div>"+
+      "<div><b>After Okt–Nov: "+pct(a.rasio)+' <span class="'+poinCls(dHA)+'">('+poin(dHA)+
+        " dari History)</span></b>SPD rata-rata "+rp(a.spd)+"/hari, By. Gaji rata-rata "+rp(a.gajiBln)+"/bulan.</div>"+
+      "<div><b>Okt → Nov: "+pct(t.rasio[9])+" → "+pct(t.rasio[10])+' <span class="'+poinCls(dON)+'">('+
+        poin(dON)+")</span></b>SPD "+rp(t.spd[9])+" → "+rp(t.spd[10])+"/hari; By. Gaji "+
+        rp(t.gaji[9])+" → "+rp(t.gaji[10])+".</div>";
+    const pctChg=(now,before,lowerBetter)=>'<span class="'+(((now<before)===!!lowerBetter)?"down":"up")+'">'+
+      (now>=before?"+":"")+num((now/before-1)*100,2)+"%</span>";
+    $("#prog-toko-change").innerHTML=
+      "<div><b>Perubahan History → After — "+t.kode+"</b>Rasio "+pct(h.rasio)+" → "+pct(a.rasio)+
+        ' <span class="'+poinCls(dHA)+'">('+poin(dHA)+")</span>; SPD "+rp(h.spd)+" → "+rp(a.spd)+
+        "/hari ("+pctChg(a.spd,h.spd)+"); Net Sales rata-rata "+rp(h.salesBln)+" → "+rp(a.salesBln)+
+        "/bulan ("+pctChg(a.salesBln,h.salesBln)+"); By. Gaji rata-rata "+rp(h.gajiBln)+" → "+
+        rp(a.gajiBln)+"/bulan ("+pctChg(a.gajiBln,h.gajiBln,true)+").</div>"+
+      "<div><b>Perubahan Okt → Nov 2026 — "+t.kode+"</b>Rasio "+pct(t.rasio[9])+" → "+pct(t.rasio[10])+
+        ' <span class="'+poinCls(dON)+'">('+poin(dON)+")</span>; SPD "+rp(t.spd[9])+" → "+rp(t.spd[10])+
+        "/hari ("+pctChg(t.spd[10],t.spd[9])+"); Net Sales "+rp(t.sales[9])+" → "+rp(t.sales[10])+
+        " ("+pctChg(t.sales[10],t.sales[9])+"); By. Gaji "+rp(t.gaji[9])+" → "+rp(t.gaji[10])+
+        " ("+pctChg(t.gaji[10],t.gaji[9],true)+"). Oktober 31 hari, November 30 hari.</div>";
+    $("#prog-toko-table-title").textContent="Tabel Jan–Nov 2026 — "+t.kode+" "+t.nama+" (AC "+LABEL[ac]+")";
+    document.querySelector("#prog-toko-table tbody").innerHTML=DATA.months.map((m,i)=>{
+      const phase=i===0?'<tr class="phase-row"><td colspan="7">History — Before Project · Jan–Sep 2026</td></tr>'
+        :i===9?'<tr class="phase-row proj"><td colspan="7">Project — After · Okt–Nov 2026</td></tr>':"";
+      const cls=((i===10?"hl ":"")+(i>=9?"proj-row":"")).trim();
+      const v=x=>x==null?"-":x;
+      return phase+'<tr'+(cls?' class="'+cls+'"':"")+'>'+
+        '<td class="scope-cell">'+m+' 2026</td>'+
+        '<td class="num hl-num" data-label="Rasio toko">'+v(t.rasio[i]==null?null:pct(t.rasio[i]))+"</td>"+
+        '<td class="num" data-label="Rasio AC '+LABEL[ac]+'">'+pct(DATA.gaji[ac].rasio[i])+"</td>"+
+        '<td class="num" data-label="Rasio Area">'+pct(DATA.gaji["AREA PROJECT"].rasio[i])+"</td>"+
+        '<td class="num" data-label="SPD toko">'+v(t.spd[i]==null?null:rp(t.spd[i])+"/hari")+"</td>"+
+        '<td class="num" data-label="Net Sales toko">'+v(t.sales[i]==null?null:rp(t.sales[i]))+"</td>"+
+        '<td class="num" data-label="By. Gaji toko">'+v(t.gaji[i]==null?null:rp(t.gaji[i]))+"</td></tr>";
+    }).join("");
+  }
+  $$("#prog-toko-ac button").forEach(b=>b.addEventListener("click",()=>{
+    $$("#prog-toko-ac button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    acFilter=b.dataset.ac; fillSelect(); renderToko();
+  }));
+  sel.addEventListener("change",()=>{ selected=sel.value; renderToko(); });
+  fillSelect(); renderToko();
+})();
+
 
 /* monthly tables */
 function monthTable(id,rows){
